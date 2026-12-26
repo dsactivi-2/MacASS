@@ -1,0 +1,31 @@
+project:
+    id: c8eafcab-7cf8-465c-84b0-de71065c3fe4
+session:
+    idle_timeout_seconds: 1800
+build:
+    framework: ios
+    profiles:
+        preview:
+            ios:
+                app_id: "5888afc5-6216-42a1-ac3a-19ae36d2e690"
+                build_commands:
+                    - xcodebuild -project 'VoiceAgent.xcodeproj' -scheme 'VoiceAgent' -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -derivedDataPath build
+                output_path: build/Build/Products/Debug-iphonesimulator/*.app
+pr_review:
+    enabled: true
+    review_triggers:
+        paths: []
+        labels: []
+        drafts: false
+    build:
+        kind: revyl
+        profile: preview
+    proof_of_changes:
+        enabled: true
+        harness:
+            kind: revyl
+        system_prompt: ""
+        always_verify: []
+    workflow_ids: []
+    strict_ci_check:
+        build: true
