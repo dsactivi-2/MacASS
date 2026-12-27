@@ -9,19 +9,27 @@ struct VoiceAgentApp: App {
 
     var body: some Scene {
         WindowGroup {
-            AppView()
-                .environmentObject(sessionManager.session)
-                .environmentObject(sessionManager.localMedia)
-                .environmentObject(sessionManager.audioOptions)
-                .environmentObject(agentStore)
-                .environment(\.voiceEnabled, true)
-                .environment(\.videoEnabled, true)
-                .environment(\.textEnabled, true)
-                .onChange(of: agentStore.selectedAgentID) {
-                    if let agent = agentStore.selectedAgent {
-                        sessionManager.rebuildSession(for: agent)
-                    }
-                }
+            if let session = sessionManager.session,
+               let localMedia = sessionManager.localMedia,
+               let audioOptions = sessionManager.audioOptions
+            {
+                AppView()
+                    .environmentObject(session)
+                    .environmentObject(localMedia)
+                    .environmentObject(audioOptions)
+                    .environmentObject(agentStore)
+                    .environment(\.voiceEnabled, true)
+                    .environment(\.videoEnabled, true)
+                    .environment(\.textEnabled, true)
+            } else {
+                SetupRequiredView()
+                    .environmentObject(agentStore)
+            }
+        }
+        .onChange(of: agentStore.selectedAgentID) {
+            if let agent = agentStore.selectedAgent {
+                sessionManager.rebuildSession(for: agent)
+            }
         }
         #if os(macOS)
         .defaultSize(width: 900, height: 900)
@@ -36,9 +44,9 @@ struct VoiceAgentApp: App {
 
 @MainActor
 final class SessionManager: ObservableObject {
-    @Published var session: Session
-    @Published var localMedia: LocalMedia
-    @Published var audioOptions: AudioOptions
+    @Published var session: Session?
+    @Published var localMedia: LocalMedia?
+    @Published var audioOptions: AudioOptions?
 
     private static let roomOptions = RoomOptions(
         defaultScreenShareCaptureOptions: ScreenShareCaptureOptions(useBroadcastExtension: true)
@@ -46,25 +54,15 @@ final class SessionManager: ObservableObject {
 
     init() {
         if let agent = AgentStore.shared.selectedAgent {
-            let s = Self.makeSession(for: agent)
-            let lm = LocalMedia(session: s)
-            session = s
-            localMedia = lm
-            audioOptions = AudioOptions(localMedia: lm)
-        } else {
-            let s = Session(
-                tokenSource: DevelopmentTokenSource(id: "placeholder"),
-                options: SessionOptions(room: Room(roomOptions: Self.roomOptions))
-            )
-            let lm = LocalMedia(session: s)
-            session = s
-            localMedia = lm
-            audioOptions = AudioOptions(localMedia: lm)
+            applySession(Self.makeSession(for: agent))
         }
     }
 
     func rebuildSession(for agent: AgentConfiguration) {
-        let s = Self.makeSession(for: agent)
+        applySession(Self.makeSession(for: agent))
+    }
+
+    private func applySession(_ s: Session) {
         let lm = LocalMedia(session: s)
         session = s
         localMedia = lm

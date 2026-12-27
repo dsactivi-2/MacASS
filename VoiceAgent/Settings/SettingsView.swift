@@ -124,10 +124,26 @@ struct AgentEditView: View {
                     TextField("z.B. stepsales-gptlive", text: $dispatchName)
                         .font(.system(size: 13, design: .monospaced))
                 }
-                Section {
-                    Text("Token Server ID: cloud.livekit.io → Projekt → Settings → Development token server\n\nDispatch Name: Der Name deines Agents in LiveKit Cloud (lk agent list)")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                Section("So findest du die Werte") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label {
+                            Text("**Name** \u{2013} Frei w\u{00E4}hlbar, z.B. Mein Sales Agent")
+                        } icon: {
+                            Image(systemName: "1.circle.fill").foregroundStyle(.blue)
+                        }
+                        Label {
+                            Text("**Token Server ID** \u{2013} cloud.livekit.io \u{2192} Projekt \u{2192} Settings \u{2192} Development Token Server \u{2192} ID kopieren")
+                        } icon: {
+                            Image(systemName: "2.circle.fill").foregroundStyle(.blue)
+                        }
+                        Label {
+                            Text("**Dispatch Name** \u{2013} Der agent_name aus dem Agent-Code, oder: lk agent list \u{2192} Spalte Dispatch Name")
+                        } icon: {
+                            Image(systemName: "3.circle.fill").foregroundStyle(.blue)
+                        }
+                    }
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
                 }
             }
             .navigationTitle(isEditing ? "Agent bearbeiten" : "Neuer Agent")
