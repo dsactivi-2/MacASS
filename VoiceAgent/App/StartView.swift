@@ -4,15 +4,18 @@ import SwiftUI
 /// The initial view that is shown when the app is not connected to the server.
 struct StartView: View {
     @EnvironmentObject private var session: Session
+    @EnvironmentObject private var agentStore: AgentStore
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Namespace private var button
 
     @State private var audioOptionsPresented = false
+    @State private var settingsPresented = false
 
     var body: some View {
         VStack(spacing: 8 * .grid) {
             bars()
+            agentSelector()
             connectButton()
             audioOptionsButton()
         }
@@ -79,6 +82,31 @@ struct StartView: View {
         #else
         .buttonStyle(ProminentButtonStyle())
         #endif
+    }
+
+    private func agentSelector() -> some View {
+        Button {
+            settingsPresented = true
+        } label: {
+            HStack(spacing: 2 * .grid) {
+                Image(systemName: "person.wave.2")
+                Text(agentStore.selectedAgent.name)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 10))
+            }
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(.fg1)
+            .padding(.horizontal, 4 * .grid)
+            .padding(.vertical, 2 * .grid)
+            .background(
+                RoundedRectangle(cornerRadius: .cornerRadiusLarge)
+                    .stroke(.separator1, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $settingsPresented) {
+            SettingsView(store: agentStore)
+        }
     }
 
     private func audioOptionsButton() -> some View {

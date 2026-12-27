@@ -1,76 +1,29 @@
 import LiveKit
+import LiveKitComponents
 import SwiftUI
 
-/// The agent this app talks to. Edit ``current`` to switch.
-enum AgentToConnect {
-    struct HomepageTokenSource: EndpointTokenSource {
-        let url = URL(string: "https://livekit.com/api/homepage-agent/token")!
-    }
-
-    /// The LiveKit homepage agent you can also try at https://livekit.com.
-    /// Voice and text only: it does not accept video input.
-    case liveKitHomepage
-
-    /// Your own agent, reached through the LiveKit Cloud
-    /// [development token server](https://docs.livekit.io/frontends/build/authentication/development-token-server/)
-    /// (development only):
-    /// - Switch on the Development token server toggle on your project's
-    ///   Settings page: https://cloud.livekit.io/projects/p_/settings/project
-    /// - Pass the Token server ID shown below the toggle here.
-    case development(id: String)
-
-    /// Change this to `.development(id: "your-token-server-id")` to talk to your own agent.
-    static let current: Self = .liveKitHomepage
-
-    var tokenSource: any TokenSourceConfigurable {
-        switch self {
-        case .liveKitHomepage:
-            HomepageTokenSource()
-        case let .development(id):
-            DevelopmentTokenSource(id: id)
-        }
-    }
-
-    /// Camera and screen share input, which requires a vision-capable agent.
-    var videoEnabled: Bool {
-        switch self {
-        case .liveKitHomepage: false
-        case .development: true
-        }
-    }
+struct HomepageTokenSource: EndpointTokenSource {
+    let url = URL(string: "https://livekit.com/api/homepage-agent/token")!
 }
 
 @main
 struct VoiceAgentApp: App {
-    private let session: Session
-    private let localMedia: LocalMedia
-    private let audioOptions: AudioOptions
-
-    init() {
-        // The audio options panel applies its selection when the microphone
-        // track is created. To guarantee that the very first captured frames
-        // already use custom processing options, set them as room defaults
-        // here instead, e.g.
-        // RoomOptions(defaultAudioCaptureOptions: AudioCaptureOptions(echoCancellationMode: .software, ...))
-        session = Session(
-            tokenSource: AgentToConnect.current.tokenSource,
-            options: SessionOptions(room: Room(roomOptions: RoomOptions(
-                defaultScreenShareCaptureOptions: ScreenShareCaptureOptions(useBroadcastExtension: true)
-            )))
-        )
-        localMedia = LocalMedia(session: session)
-        audioOptions = AudioOptions(localMedia: localMedia)
-    }
+    @StateObject private var agentStore = AgentStore.shared
+    @StateObject private var sessionManager = SessionManager()
 
     var body: some Scene {
         WindowGroup {
             AppView()
-                .environmentObject(session)
-                .environmentObject(localMedia)
-                .environmentObject(audioOptions)
+                .environmentObject(sessionManager.session)
+                .environmentObject(sessionManager.localMedia)
+                .environmentObject(sessionManager.audioOptions)
+                .environmentObject(agentStore)
                 .environment(\.voiceEnabled, true)
-                .environment(\.videoEnabled, AgentToConnect.current.videoEnabled)
+                .environment(\.videoEnabled, !agentStore.selectedAgent.isHomepageAgent)
                 .environment(\.textEnabled, true)
+                .onChange(of: agentStore.selectedAgentID) {
+                    sessionManager.rebuildSession(for: agentStore.selectedAgent)
+                }
         }
         #if os(macOS)
         .defaultSize(width: 900, height: 900)
@@ -80,5 +33,48 @@ struct VoiceAgentApp: App {
         .windowResizability(.contentMinSize)
         .defaultSize(width: 1500, height: 500)
         #endif
+    }
+}
+
+@MainActor
+final class SessionManager: ObservableObject {
+    @Published var session: Session
+    @Published var localMedia: LocalMedia
+    @Published var audioOptions: AudioOptions
+
+    private static let roomOptions = RoomOptions(
+        defaultScreenShareCaptureOptions: ScreenShareCaptureOptions(useBroadcastExtension: true)
+    )
+
+    init() {
+        let s = Self.makeSession(for: AgentStore.shared.selectedAgent)
+        let lm = LocalMedia(session: s)
+        session = s
+        localMedia = lm
+        audioOptions = AudioOptions(localMedia: lm)
+    }
+
+    func rebuildSession(for agent: AgentConfiguration) {
+        let s = Self.makeSession(for: agent)
+        let lm = LocalMedia(session: s)
+        session = s
+        localMedia = lm
+        audioOptions = AudioOptions(localMedia: lm)
+    }
+
+    private static func makeSession(for agent: AgentConfiguration) -> Session {
+        if agent.isHomepageAgent {
+            return Session(
+                tokenSource: HomepageTokenSource(),
+                options: SessionOptions(room: Room(roomOptions: roomOptions))
+            )
+        } else {
+            let tokenSource = DevelopmentTokenSource(id: agent.tokenServerID)
+            return Session.withAgent(
+                agent.dispatchName,
+                tokenSource: tokenSource,
+                options: SessionOptions(room: Room(roomOptions: roomOptions))
+            )
+        }
     }
 }
