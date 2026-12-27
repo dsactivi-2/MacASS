@@ -12,7 +12,7 @@ struct AudioOptionsSheet: View {
     @EnvironmentObject private var audioOptions: AudioOptions
     @Environment(\.dismiss) private var dismiss
 
-    @State private var selectedMode: VoiceProcessingMode = .automatic
+    @State private var selectedMode: VoiceProcessingMode = .software
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2 * .grid) {

@@ -29,14 +29,11 @@ struct StartView: View {
     }
 
     private func bars() -> some View {
-        HStack(spacing: .grid) {
-            let bars = [2, 8, 12, 8, 2].map { $0 * .grid }
-            ForEach(0 ..< 5, id: \.self) { index in
-                Rectangle()
-                    .fill(.fg0)
-                    .frame(width: 2 * .grid, height: bars[index])
-            }
-        }
+        Image("ActiViLogo")
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(width: 20 * .grid, height: 20 * .grid)
+            .clipShape(RoundedRectangle(cornerRadius: 4 * .grid))
     }
 
     private func tip() -> some View {
@@ -90,7 +87,7 @@ struct StartView: View {
         } label: {
             HStack(spacing: 2 * .grid) {
                 Image(systemName: "person.wave.2")
-                Text(agentStore.selectedAgent.name)
+                Text(agentStore.selectedAgent?.name ?? "Kein Agent")
                 Image(systemName: "chevron.down")
                     .font(.system(size: 10))
             }

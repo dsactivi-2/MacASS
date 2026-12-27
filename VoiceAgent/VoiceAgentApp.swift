@@ -2,10 +2,6 @@ import LiveKit
 import LiveKitComponents
 import SwiftUI
 
-struct HomepageTokenSource: EndpointTokenSource {
-    let url = URL(string: "https://livekit.com/api/homepage-agent/token")!
-}
-
 @main
 struct VoiceAgentApp: App {
     @StateObject private var agentStore = AgentStore.shared
@@ -19,10 +15,12 @@ struct VoiceAgentApp: App {
                 .environmentObject(sessionManager.audioOptions)
                 .environmentObject(agentStore)
                 .environment(\.voiceEnabled, true)
-                .environment(\.videoEnabled, !agentStore.selectedAgent.isHomepageAgent)
+                .environment(\.videoEnabled, true)
                 .environment(\.textEnabled, true)
                 .onChange(of: agentStore.selectedAgentID) {
-                    sessionManager.rebuildSession(for: agentStore.selectedAgent)
+                    if let agent = agentStore.selectedAgent {
+                        sessionManager.rebuildSession(for: agent)
+                    }
                 }
         }
         #if os(macOS)
@@ -47,11 +45,22 @@ final class SessionManager: ObservableObject {
     )
 
     init() {
-        let s = Self.makeSession(for: AgentStore.shared.selectedAgent)
-        let lm = LocalMedia(session: s)
-        session = s
-        localMedia = lm
-        audioOptions = AudioOptions(localMedia: lm)
+        if let agent = AgentStore.shared.selectedAgent {
+            let s = Self.makeSession(for: agent)
+            let lm = LocalMedia(session: s)
+            session = s
+            localMedia = lm
+            audioOptions = AudioOptions(localMedia: lm)
+        } else {
+            let s = Session(
+                tokenSource: DevelopmentTokenSource(id: "placeholder"),
+                options: SessionOptions(room: Room(roomOptions: Self.roomOptions))
+            )
+            let lm = LocalMedia(session: s)
+            session = s
+            localMedia = lm
+            audioOptions = AudioOptions(localMedia: lm)
+        }
     }
 
     func rebuildSession(for agent: AgentConfiguration) {
@@ -63,18 +72,11 @@ final class SessionManager: ObservableObject {
     }
 
     private static func makeSession(for agent: AgentConfiguration) -> Session {
-        if agent.isHomepageAgent {
-            return Session(
-                tokenSource: HomepageTokenSource(),
-                options: SessionOptions(room: Room(roomOptions: roomOptions))
-            )
-        } else {
-            let tokenSource = DevelopmentTokenSource(id: agent.tokenServerID)
-            return Session.withAgent(
-                agent.dispatchName,
-                tokenSource: tokenSource,
-                options: SessionOptions(room: Room(roomOptions: roomOptions))
-            )
-        }
+        let tokenSource = DevelopmentTokenSource(id: agent.tokenServerID)
+        return Session.withAgent(
+            agent.dispatchName,
+            tokenSource: tokenSource,
+            options: SessionOptions(room: Room(roomOptions: roomOptions))
+        )
     }
 }

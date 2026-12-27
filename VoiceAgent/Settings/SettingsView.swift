@@ -56,16 +56,10 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(agent.name)
                     .font(.system(size: 14, weight: .medium))
-                if agent.isHomepageAgent {
-                    Text("LiveKit Homepage Demo")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text("ID: \(agent.tokenServerID)")
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
+                Text("ID: \(agent.tokenServerID)")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
 
             Spacer()
@@ -80,19 +74,17 @@ struct SettingsView: View {
             store.selectedAgentID = agent.id
         }
         .swipeActions(edge: .trailing) {
-            if !agent.isHomepageAgent {
-                Button(role: .destructive) {
-                    store.deleteAgent(agent)
-                } label: {
-                    Label("Löschen", systemImage: "trash")
-                }
-                Button {
-                    editingAgent = agent
-                } label: {
-                    Label("Bearbeiten", systemImage: "pencil")
-                }
-                .tint(.orange)
+            Button(role: .destructive) {
+                store.deleteAgent(agent)
+            } label: {
+                Label("Löschen", systemImage: "trash")
             }
+            Button {
+                editingAgent = agent
+            } label: {
+                Label("Bearbeiten", systemImage: "pencil")
+            }
+            .tint(.orange)
         }
     }
 }

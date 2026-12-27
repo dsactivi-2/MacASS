@@ -54,6 +54,17 @@ struct AppView: View {
             }
         #endif
             .background(.bg1)
+        #if os(macOS)
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    Image("ActiViLogo")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 5 * .grid, height: 5 * .grid)
+                        .clipShape(RoundedRectangle(cornerRadius: .grid))
+                }
+            }
+        #endif
             .animation(.default, value: chat)
             .animation(.default, value: session.isConnected)
             .animation(.default, value: session.error?.localizedDescription)
@@ -117,19 +128,15 @@ struct AppView: View {
                !localMedia.isCameraEnabled,
                !localMedia.isScreenShareEnabled
             {
-                Group {
-                    if session.agent.isConnected {
-                        Text("agent.listening")
-                    } else {
-                        Text("agent.waiting")
-                    }
-                }
-                .font(.system(size: 15))
-                .shimmering()
+                AgentStateView(
+                    agentState: session.agent.agentState,
+                    isAgentConnected: session.agent.isConnected
+                )
                 .transition(.blurReplace)
             }
         }
         .animation(.default, value: session.messages.isEmpty)
         .animation(.default, value: session.agent.isConnected)
+        .animation(.default, value: session.agent.agentState)
     }
 }

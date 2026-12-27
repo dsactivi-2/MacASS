@@ -1,11 +1,10 @@
+import LiveKit
 import LiveKitComponents
 
-/// A multiplatform view that shows the control bar: audio/video and chat controls.
-/// Available controls depend on the agent features and the track availability.
-/// - SeeAlso: ``AgentFeatures``
 struct ControlBar: View {
     @EnvironmentObject private var session: Session
     @EnvironmentObject private var localMedia: LocalMedia
+    @EnvironmentObject private var agentStore: AgentStore
 
     @Binding var chat: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -14,6 +13,7 @@ struct ControlBar: View {
     @Environment(\.textEnabled) private var textEnabled
 
     @State private var audioOptionsPresented = false
+    @State private var settingsPresented = false
 
     private enum Constants {
         static let buttonWidth: CGFloat = 16 * .grid
@@ -23,6 +23,9 @@ struct ControlBar: View {
     var body: some View {
         HStack(spacing: .zero) {
             biggerSpacer()
+            controlBarLogo()
+            agentStateDot()
+            flexibleSpacer()
             if voiceEnabled {
                 audioControls()
                 flexibleSpacer()
@@ -37,6 +40,8 @@ struct ControlBar: View {
                 textInputButton()
                 flexibleSpacer()
             }
+            settingsButton()
+            flexibleSpacer()
             disconnectButton()
             biggerSpacer()
         }
@@ -189,6 +194,50 @@ struct ControlBar: View {
             )
         )
         .disabled(!session.agent.isConnected)
+    }
+
+    private func controlBarLogo() -> some View {
+        Image("ActiViLogo")
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(width: 6 * .grid, height: 6 * .grid)
+            .clipShape(RoundedRectangle(cornerRadius: .grid))
+            .padding(.trailing, .grid)
+    }
+
+    private func agentStateDot() -> some View {
+        Circle()
+            .fill(agentStateColor)
+            .frame(width: 2 * .grid, height: 2 * .grid)
+            .shadow(color: agentStateColor.opacity(0.6), radius: 4)
+            .animation(.easeInOut(duration: 0.3), value: session.agent.agentState)
+            .padding(.horizontal, 2 * .grid)
+    }
+
+    private var agentStateColor: Color {
+        guard session.agent.isConnected else { return .gray }
+        switch session.agent.agentState {
+        case .listening: return .blue
+        case .thinking: return .orange
+        case .speaking: return .green
+        case .initializing: return .yellow
+        case .idle: return .gray
+        case .none: return .gray
+        @unknown default: return .gray
+        }
+    }
+
+    private func settingsButton() -> some View {
+        Button {
+            settingsPresented = true
+        } label: {
+            Image(systemName: "gearshape.fill")
+                .frame(width: Constants.buttonWidth, height: Constants.buttonHeight)
+                .contentShape(Rectangle())
+        }
+        .sheet(isPresented: $settingsPresented) {
+            SettingsView(store: agentStore)
+        }
     }
 
     private func disconnectButton() -> some View {

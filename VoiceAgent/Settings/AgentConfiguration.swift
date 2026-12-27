@@ -6,15 +6,6 @@ struct AgentConfiguration: Codable, Identifiable, Hashable {
     var name: String
     var tokenServerID: String
     var dispatchName: String
-    var isHomepageAgent: Bool
-
-    static let liveKitHomepage = AgentConfiguration(
-        id: UUID(uuidString: "00000000-0000-0000-0000-000000000000")!,
-        name: "LiveKit Demo",
-        tokenServerID: "",
-        dispatchName: "",
-        isHomepageAgent: true
-    )
 }
 
 @MainActor
@@ -32,25 +23,29 @@ final class AgentStore: ObservableObject {
         didSet { UserDefaults.standard.set(selectedAgentID.uuidString, forKey: selectedKey) }
     }
 
-    var selectedAgent: AgentConfiguration {
-        agents.first(where: { $0.id == selectedAgentID }) ?? .liveKitHomepage
+    var selectedAgent: AgentConfiguration? {
+        agents.first(where: { $0.id == selectedAgentID })
     }
 
     private init() {
+        var loaded: [AgentConfiguration]
         if let data = UserDefaults.standard.data(forKey: agentsKey),
-           let decoded = try? JSONDecoder().decode([AgentConfiguration].self, from: data)
+           var decoded = try? JSONDecoder().decode([AgentConfiguration].self, from: data)
         {
-            agents = decoded
+            decoded.removeAll { $0.name == "LiveKit Demo" }
+            loaded = decoded
         } else {
-            agents = [.liveKitHomepage]
+            loaded = []
         }
+
+        agents = loaded
 
         if let idString = UserDefaults.standard.string(forKey: selectedKey),
            let id = UUID(uuidString: idString)
         {
             selectedAgentID = id
         } else {
-            selectedAgentID = AgentConfiguration.liveKitHomepage.id
+            selectedAgentID = loaded.first?.id ?? UUID()
         }
     }
 
@@ -61,16 +56,15 @@ final class AgentStore: ObservableObject {
     }
 
     func addAgent(name: String, tokenServerID: String, dispatchName: String) {
-        let agent = AgentConfiguration(id: UUID(), name: name, tokenServerID: tokenServerID, dispatchName: dispatchName, isHomepageAgent: false)
+        let agent = AgentConfiguration(id: UUID(), name: name, tokenServerID: tokenServerID, dispatchName: dispatchName)
         agents.append(agent)
         selectedAgentID = agent.id
     }
 
     func deleteAgent(_ agent: AgentConfiguration) {
-        guard !agent.isHomepageAgent else { return }
         agents.removeAll { $0.id == agent.id }
         if selectedAgentID == agent.id {
-            selectedAgentID = AgentConfiguration.liveKitHomepage.id
+            selectedAgentID = agents.first?.id ?? UUID()
         }
     }
 

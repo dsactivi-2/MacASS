@@ -29,7 +29,7 @@ enum VoiceProcessingMode: CaseIterable, Identifiable {
 /// processing options, pass them as room defaults instead. See the comment
 /// on `RoomOptions` in `VoiceAgentApp`.
 final class AudioOptions: ObservableObject {
-    @Published private(set) var voiceProcessingMode: VoiceProcessingMode = .automatic
+    @Published private(set) var voiceProcessingMode: VoiceProcessingMode = .software
 
     /// The last error from applying the selection, if any.
     @Published private(set) var applyError: Swift.Error?
