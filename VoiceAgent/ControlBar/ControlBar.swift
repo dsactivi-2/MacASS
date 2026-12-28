@@ -20,21 +20,26 @@ struct ControlBar: View {
         #if os(iOS)
             /// Narrow enough for every button to stay on the screen of an iPhone.
             static let buttonWidth: CGFloat = 11 * .grid
+            /// Room for every button plus the state dot on an iPhone. Below that, as with
+            /// Display Zoom (320 points), the dot is left out so that every button fits.
+            static let fullWidth: CGFloat = 90 * .grid
         #else
             static let buttonWidth: CGFloat = 16 * .grid
         #endif
         static let buttonHeight: CGFloat = 11 * .grid
-        /// Room for every button plus the state dot on an iPhone. Below that, as with
-        /// Display Zoom (320 points), the dot is left out so that every button fits.
-        static let fullWidth: CGFloat = 90 * .grid
     }
 
     var body: some View {
-        // The frame follows the available width even if the bar itself is wider.
-        // One bar for both widths keeps an open sheet or popover alive on rotation.
-        bar()
-            .frame(minWidth: 0, maxWidth: .infinity)
-            .onGeometryChange(for: Bool.self) { $0.size.width < Constants.fullWidth } action: { isNarrow = $0 }
+        #if os(iOS)
+            // The frame follows the available width even if the bar itself is wider.
+            // One bar for both widths keeps an open sheet or popover alive on rotation.
+            bar()
+                .frame(minWidth: 0, maxWidth: .infinity)
+                .onGeometryChange(for: Bool.self) { $0.size.width < Constants.fullWidth } action: { isNarrow = $0 }
+        #else
+            // The bar sets the minimum width of the window.
+            bar()
+        #endif
     }
 
     private func bar() -> some View {
