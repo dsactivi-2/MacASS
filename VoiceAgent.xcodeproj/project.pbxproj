@@ -22,6 +22,13 @@
 			remoteGlobalIDString = ACAEBA572DE6EE970072E93E;
 			remoteInfo = BroadcastExtension;
 		};
+		ACC280302DEDDA1D0023C137 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B5B5E3AA2D124AE00099C9BE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B5B5E3B12D124AE00099C9BE;
+			remoteInfo = VoiceAgent;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -42,6 +49,7 @@
 		ACAEBA582DE6EE970072E93E /* BroadcastExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BroadcastExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		ACAEBA5A2DE6EE970072E93E /* ReplayKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ReplayKit.framework; path = System/Library/Frameworks/ReplayKit.framework; sourceTree = SDKROOT; };
 		B5B5E3B22D124AE00099C9BE /* VoiceAgent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VoiceAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		ACC280272DEDDA1D0023C137 /* VoiceAgentTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VoiceAgentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -79,6 +87,11 @@
 			path = VoiceAgent;
 			sourceTree = "<group>";
 		};
+		ACC280282DEDDA1D0023C137 /* VoiceAgentTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VoiceAgentTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -100,6 +113,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		ACC2802A2DEDDA1D0023C137 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -115,6 +135,7 @@
 			isa = PBXGroup;
 			children = (
 				B5B5E3B42D124AE00099C9BE /* VoiceAgent */,
+				ACC280282DEDDA1D0023C137 /* VoiceAgentTests */,
 				ACAEBA5C2DE6EE970072E93E /* BroadcastExtension */,
 				ACAEBA592DE6EE970072E93E /* Frameworks */,
 				B5B5E3B32D124AE00099C9BE /* Products */,
@@ -126,6 +147,7 @@
 			children = (
 				B5B5E3B22D124AE00099C9BE /* VoiceAgent.app */,
 				ACAEBA582DE6EE970072E93E /* BroadcastExtension.appex */,
+				ACC280272DEDDA1D0023C137 /* VoiceAgentTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -182,6 +204,27 @@
 			productReference = B5B5E3B22D124AE00099C9BE /* VoiceAgent.app */;
 			productType = "com.apple.product-type.application";
 		};
+		ACC280262DEDDA1D0023C137 /* VoiceAgentTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ACC2802C2DEDDA1D0023C137 /* Build configuration list for PBXNativeTarget "VoiceAgentTests" */;
+			buildPhases = (
+				ACC280292DEDDA1D0023C137 /* Sources */,
+				ACC2802A2DEDDA1D0023C137 /* Frameworks */,
+				ACC2802B2DEDDA1D0023C137 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				ACC2802F2DEDDA1D0023C137 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				ACC280282DEDDA1D0023C137 /* VoiceAgentTests */,
+			);
+			name = VoiceAgentTests;
+			productName = VoiceAgentTests;
+			productReference = ACC280272DEDDA1D0023C137 /* VoiceAgentTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -192,6 +235,10 @@
 				LastSwiftUpdateCheck = 1630;
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
+					ACC280262DEDDA1D0023C137 = {
+						CreatedOnToolsVersion = 16.2;
+						TestTargetID = B5B5E3B12D124AE00099C9BE;
+					};
 					ACAEBA572DE6EE970072E93E = {
 						CreatedOnToolsVersion = 16.3;
 					};
@@ -220,12 +267,20 @@
 			targets = (
 				B5B5E3B12D124AE00099C9BE /* VoiceAgent */,
 				ACAEBA572DE6EE970072E93E /* BroadcastExtension */,
+				ACC280262DEDDA1D0023C137 /* VoiceAgentTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		ACAEBA562DE6EE970072E93E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ACC2802B2DEDDA1D0023C137 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -243,6 +298,13 @@
 
 /* Begin PBXSourcesBuildPhase section */
 		ACAEBA542DE6EE970072E93E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ACC280292DEDDA1D0023C137 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -267,6 +329,11 @@
 			);
 			target = ACAEBA572DE6EE970072E93E /* BroadcastExtension */;
 			targetProxy = ACAEBA602DE6EE970072E93E /* PBXContainerItemProxy */;
+		};
+		ACC2802F2DEDDA1D0023C137 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B5B5E3B12D124AE00099C9BE /* VoiceAgent */;
+			targetProxy = ACC280302DEDDA1D0023C137 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -568,6 +635,46 @@
 			};
 			name = Release;
 		};
+		ACC2802D2DEDDA1D0023C137 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 6S2JTFA22L;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.activi.ass.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VoiceAgent.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/VoiceAgent";
+			};
+			name = Debug;
+		};
+		ACC2802E2DEDDA1D0023C137 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 6S2JTFA22L;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ai.activi.ass.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VoiceAgent.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/VoiceAgent";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -594,6 +701,15 @@
 			buildConfigurations = (
 				B5B5E3C22D124AE20099C9BE /* Debug */,
 				B5B5E3C32D124AE20099C9BE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		ACC2802C2DEDDA1D0023C137 /* Build configuration list for PBXNativeTarget "VoiceAgentTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ACC2802D2DEDDA1D0023C137 /* Debug */,
+				ACC2802E2DEDDA1D0023C137 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
