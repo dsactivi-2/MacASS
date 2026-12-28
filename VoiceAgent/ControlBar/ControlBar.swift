@@ -26,10 +26,21 @@ struct ControlBar: View {
     }
 
     var body: some View {
+        // With Display Zoom an iPhone is only 320 points wide. There the state dot
+        // makes room, so that every button stays on the screen.
+        ViewThatFits(in: .horizontal) {
+            bar(showsState: true)
+            bar(showsState: false)
+        }
+    }
+
+    private func bar(showsState: Bool) -> some View {
         HStack(spacing: .zero) {
             biggerSpacer()
-            agentStateDot()
-            flexibleSpacer()
+            if showsState {
+                agentStateDot()
+                flexibleSpacer()
+            }
             if voiceEnabled {
                 audioControls()
                 flexibleSpacer()
@@ -69,7 +80,7 @@ struct ControlBar: View {
                     .shadow(color: .fgAccent.opacity(0.1), radius: 10, y: 4)
             )
             .safeAreaPadding(.bottom, 8 * .grid)
-            .safeAreaPadding(.horizontal, horizontalSizeClass == .regular ? 16 * .grid : 3 * .grid)
+            .safeAreaPadding(.horizontal, horizontalSizeClass == .regular ? 16 * .grid : showsState ? 3 * .grid : .grid)
         #endif
     }
 
@@ -130,7 +141,7 @@ struct ControlBar: View {
                 }
             #endif
         }
-        .frame(minWidth: Constants.buttonWidth)
+        .fixedSize(horizontal: true, vertical: false)
         .popover(isPresented: $audioOptionsPresented) {
             AudioOptionsSheet()
         }
