@@ -14,6 +14,7 @@ struct ControlBar: View {
 
     @State private var audioOptionsPresented = false
     @State private var settingsPresented = false
+    @State private var isNarrow = false
 
     private enum Constants {
         #if os(iOS)
@@ -23,21 +24,23 @@ struct ControlBar: View {
             static let buttonWidth: CGFloat = 16 * .grid
         #endif
         static let buttonHeight: CGFloat = 11 * .grid
+        /// Room for every button plus the state dot on an iPhone. Below that, as with
+        /// Display Zoom (320 points), the dot is left out so that every button fits.
+        static let fullWidth: CGFloat = 90 * .grid
     }
 
     var body: some View {
-        // With Display Zoom an iPhone is only 320 points wide. There the state dot
-        // makes room, so that every button stays on the screen.
-        ViewThatFits(in: .horizontal) {
-            bar(showsState: true)
-            bar(showsState: false)
-        }
+        // The frame follows the available width even if the bar itself is wider.
+        // One bar for both widths keeps an open sheet or popover alive on rotation.
+        bar()
+            .frame(minWidth: 0, maxWidth: .infinity)
+            .onGeometryChange(for: Bool.self) { $0.size.width < Constants.fullWidth } action: { isNarrow = $0 }
     }
 
-    private func bar(showsState: Bool) -> some View {
+    private func bar() -> some View {
         HStack(spacing: .zero) {
             biggerSpacer()
-            if showsState {
+            if !isNarrow {
                 agentStateDot()
                 flexibleSpacer()
             }
@@ -80,7 +83,7 @@ struct ControlBar: View {
                     .shadow(color: .fgAccent.opacity(0.1), radius: 10, y: 4)
             )
             .safeAreaPadding(.bottom, 8 * .grid)
-            .safeAreaPadding(.horizontal, horizontalSizeClass == .regular ? 16 * .grid : showsState ? 3 * .grid : .grid)
+            .safeAreaPadding(.horizontal, horizontalSizeClass == .regular ? 16 * .grid : isNarrow ? .grid : 3 * .grid)
         #endif
     }
 
