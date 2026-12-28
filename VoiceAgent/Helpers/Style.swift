@@ -9,24 +9,44 @@ extension CGFloat {
         static let cornerRadiusPerPlatform: Self = 11.5 * grid
     #else
         /// The corner radius for the platform-specific UI elements.
-        static let cornerRadiusPerPlatform: Self = 2 * grid
+        static let cornerRadiusPerPlatform: Self = 3 * grid
     #endif
 
     /// The corner radius for the small UI elements.
-    static let cornerRadiusSmall: Self = 2 * grid
+    static let cornerRadiusSmall: Self = 3 * grid
 
     /// The corner radius for the large UI elements.
     static let cornerRadiusLarge: Self = 4 * grid
+
+    #if os(iOS)
+        /// The smallest side of anything that can be tapped or clicked.
+        static let minTarget: Self = 11 * grid
+    #else
+        /// The smallest side of anything that can be tapped or clicked.
+        static let minTarget: Self = 8 * grid
+    #endif
 }
 
 struct ProminentButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .textCase(.uppercase)
-            .font(.system(size: 14, weight: .semibold, design: .monospaced))
-            .foregroundStyle(.white)
-            .background(.fgAccent.opacity(configuration.isPressed ? 0.75 : 1))
-            .cornerRadius(8)
+            .font(.brand(.text, 16, weight: 600))
+            .foregroundStyle(.onAction)
+            .background(.action.opacity(configuration.isPressed ? 0.75 : 1))
+            .clipShape(RoundedRectangle(cornerRadius: .cornerRadiusSmall))
+    }
+}
+
+struct SecondaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.brand(.text, 14, weight: 600))
+            .foregroundStyle(.fgAccent)
+            .padding(.horizontal, 4 * .grid)
+            .frame(minHeight: .minTarget)
+            .background(configuration.isPressed ? .bg3 : .bg1, in: RoundedRectangle(cornerRadius: .cornerRadiusSmall))
+            .overlay(RoundedRectangle(cornerRadius: .cornerRadiusSmall).strokeBorder(.separator1, lineWidth: 1))
+            .contentShape(Rectangle())
     }
 }
 
@@ -35,9 +55,9 @@ struct RoundButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(.white)
-            .background(isEnabled ? .fgAccent.opacity(configuration.isPressed ? 0.75 : 1) : .fg4.opacity(0.4))
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(isEnabled ? .onAction : .fg3)
+            .background(isEnabled ? .action.opacity(configuration.isPressed ? 0.75 : 1) : .bg3)
             .clipShape(Circle())
     }
 }
@@ -104,5 +124,16 @@ extension View {
 
     func shimmering() -> some View {
         modifier(Shimmering())
+    }
+
+    /// Brand surfaces for settings lists and forms instead of the gray and black of the system.
+    func brandForm() -> some View {
+        formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+        #if os(macOS)
+            .background(.bg1)
+        #else
+            .background(.bg2)
+        #endif
     }
 }

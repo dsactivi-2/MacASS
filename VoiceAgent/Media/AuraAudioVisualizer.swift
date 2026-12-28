@@ -13,14 +13,7 @@ struct AuraAudioVisualizer: View {
     }
 
     private var baseColor: Color {
-        switch agentState {
-        case .listening: .blue
-        case .thinking: .orange
-        case .speaking: .green
-        case .initializing: .yellow
-        case .idle: .gray
-        @unknown default: .gray
-        }
+        agentState == .listening ? .action : AgentState?(agentState).color
     }
 
     private var breathSpeed: Double {

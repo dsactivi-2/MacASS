@@ -21,6 +21,7 @@ struct SettingsView: View {
                         }
                     }
                 }
+                .listRowBackground(Color.bg1)
 
                 Section {
                     Button {
@@ -29,22 +30,24 @@ struct SettingsView: View {
                         Label("Agent hinzufügen", systemImage: "plus.circle")
                     }
                 }
+                .listRowBackground(Color.bg1)
             }
+            .brandForm()
             .navigationTitle("Einstellungen")
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
+                .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Fertig") { dismiss() }
+                    }
                 }
-            }
-            .sheet(isPresented: $showAddSheet) {
-                AgentEditView(store: store, mode: .add)
-            }
-            .sheet(item: $editingAgent) { agent in
-                AgentEditView(store: store, mode: .edit(agent))
-            }
+                .sheet(isPresented: $showAddSheet) {
+                    AgentEditView(store: store, mode: .add)
+                }
+                .sheet(item: $editingAgent) { agent in
+                    AgentEditView(store: store, mode: .edit(agent))
+                }
         }
         #if os(macOS)
         .frame(minWidth: 400, minHeight: 300)
@@ -55,10 +58,10 @@ struct SettingsView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(agent.name)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.brand(.text, 15, weight: 600))
                 Text("ID: \(agent.tokenServerID)")
-                    .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .font(.brand(.technical, 12))
+                    .foregroundStyle(.fg3)
                     .lineLimit(1)
             }
 
@@ -66,7 +69,7 @@ struct SettingsView: View {
 
             if agent.id == store.selectedAgentID {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(.fgAccent)
             }
         }
         .contentShape(Rectangle())
@@ -84,7 +87,7 @@ struct SettingsView: View {
             } label: {
                 Label("Bearbeiten", systemImage: "pencil")
             }
-            .tint(.orange)
+            .tint(.fgAccent)
         }
     }
 }
@@ -98,8 +101,8 @@ struct AgentEditView: View {
         case edit(AgentConfiguration)
         var id: String {
             switch self {
-            case .add: return "add"
-            case .edit(let a): return a.id.uuidString
+            case .add: "add"
+            case let .edit(a): a.id.uuidString
             }
         }
     }
@@ -114,61 +117,67 @@ struct AgentEditView: View {
         NavigationStack {
             Form {
                 Section("Agent-Name") {
-                    TextField("z.B. Mein Sales Agent", text: $name)
+                    TextField("Agent-Name", text: $name, prompt: Text("z.B. Mein Sales Agent"))
                 }
+                .listRowBackground(Color.bg1)
                 Section("Token Server ID") {
-                    TextField("Token Server ID aus LiveKit Cloud", text: $tokenServerID)
-                        .font(.system(size: 13, design: .monospaced))
+                    TextField("Token Server ID", text: $tokenServerID, prompt: Text("Token Server ID aus LiveKit Cloud"))
+                        .font(.brand(.technical, 13))
                 }
+                .listRowBackground(Color.bg1)
                 Section("Agent Dispatch Name") {
-                    TextField("z.B. stepsales-gptlive", text: $dispatchName)
-                        .font(.system(size: 13, design: .monospaced))
+                    TextField("Agent Dispatch Name", text: $dispatchName, prompt: Text("z.B. stepsales-gptlive"))
+                        .font(.brand(.technical, 13))
                 }
+                .listRowBackground(Color.bg1)
                 Section("So findest du die Werte") {
                     VStack(alignment: .leading, spacing: 8) {
                         Label {
                             Text("**Name** \u{2013} Frei w\u{00E4}hlbar, z.B. Mein Sales Agent")
                         } icon: {
-                            Image(systemName: "1.circle.fill").foregroundStyle(.blue)
+                            Image(systemName: "1.circle.fill").foregroundStyle(.fgAccent)
                         }
                         Label {
                             Text("**Token Server ID** \u{2013} cloud.livekit.io \u{2192} Projekt \u{2192} Settings \u{2192} Development Token Server \u{2192} ID kopieren")
                         } icon: {
-                            Image(systemName: "2.circle.fill").foregroundStyle(.blue)
+                            Image(systemName: "2.circle.fill").foregroundStyle(.fgAccent)
                         }
                         Label {
                             Text("**Dispatch Name** \u{2013} Der agent_name aus dem Agent-Code, oder: lk agent list \u{2192} Spalte Dispatch Name")
                         } icon: {
-                            Image(systemName: "3.circle.fill").foregroundStyle(.blue)
+                            Image(systemName: "3.circle.fill").foregroundStyle(.fgAccent)
                         }
                     }
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                    .font(.brand(.text, 13))
+                    .foregroundStyle(.fg3)
                 }
+                .listRowBackground(Color.bg1)
             }
+            .labelsHidden()
+            .brandForm()
             .navigationTitle(isEditing ? "Agent bearbeiten" : "Neuer Agent")
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
+                .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Speichern") {
-                        saveAgent()
-                        dismiss()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Abbrechen") { dismiss() }
                     }
-                    .disabled(name.isEmpty || tokenServerID.isEmpty || dispatchName.isEmpty)
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Speichern") {
+                            saveAgent()
+                            dismiss()
+                        }
+                        .disabled(name.isEmpty || tokenServerID.isEmpty || dispatchName.isEmpty)
+                    }
                 }
-            }
-            .onAppear {
-                if case .edit(let agent) = mode {
-                    name = agent.name
-                    tokenServerID = agent.tokenServerID
-                    dispatchName = agent.dispatchName
+                .onAppear {
+                    if case let .edit(agent) = mode {
+                        name = agent.name
+                        tokenServerID = agent.tokenServerID
+                        dispatchName = agent.dispatchName
+                    }
                 }
-            }
         }
         #if os(macOS)
         .frame(minWidth: 380, minHeight: 250)
@@ -184,7 +193,7 @@ struct AgentEditView: View {
         switch mode {
         case .add:
             store.addAgent(name: name, tokenServerID: tokenServerID, dispatchName: dispatchName)
-        case .edit(var agent):
+        case var .edit(agent):
             agent.name = name
             agent.tokenServerID = tokenServerID
             agent.dispatchName = dispatchName

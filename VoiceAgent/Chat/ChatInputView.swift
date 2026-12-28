@@ -14,18 +14,19 @@ struct ChatInputView: View {
             textField()
             sendButton()
         }
-        .frame(minHeight: 12 * .grid)
+        .frame(minHeight: 13 * .grid)
         .frame(maxWidth: horizontalSizeClass == .regular ? 128 * .grid : 92 * .grid)
         #if !os(visionOS)
             .background(.bg2)
         #endif
             .clipShape(RoundedRectangle(cornerRadius: 6 * .grid))
+            .overlay(RoundedRectangle(cornerRadius: 6 * .grid).strokeBorder(.separator1, lineWidth: 1))
             .safeAreaPadding(.horizontal, 4 * .grid)
             .safeAreaPadding(.bottom, 4 * .grid)
     }
 
     private func textField() -> some View {
-        TextField("message.placeholder", text: $messageText, axis: .vertical)
+        TextField("message.placeholder", text: $messageText, prompt: Text("message.placeholder").foregroundStyle(.fg3), axis: .vertical)
         #if os(iOS)
             .focused($keyboardFocus)
         #endif
@@ -52,6 +53,7 @@ struct ChatInputView: View {
             }
         }
         #if !os(visionOS)
+        .font(.brand(.text, 16))
         .foregroundStyle(.fg1)
         #endif
         .padding()
@@ -60,13 +62,9 @@ struct ChatInputView: View {
     private func sendButton() -> some View {
         AsyncButton(action: sendMessage) {
             Image(systemName: "arrow.up")
-                .frame(width: 8 * .grid, height: 8 * .grid)
+                .frame(width: .minTarget, height: .minTarget)
         }
-        #if os(iOS)
-        .padding([.bottom, .trailing], 3 * .grid)
-        #else
-        .padding([.bottom, .trailing], 2 * .grid)
-        #endif
+        .padding([.bottom, .trailing], (13 * .grid - .minTarget) / 2)
         .disabled(messageText.isEmpty)
         #if os(visionOS)
             .buttonStyle(.plain)

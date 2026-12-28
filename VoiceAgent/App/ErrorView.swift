@@ -18,10 +18,10 @@ struct ErrorView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .font(.system(size: 15, weight: .semibold))
+            .font(.brand(.text, 15, weight: 600))
 
             Text(error.localizedDescription)
-                .font(.system(size: 15))
+                .font(.brand(.text, 15))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(3 * .grid)

@@ -10,7 +10,7 @@ struct AgentStateView: View {
             stateIcon()
                 .frame(width: 8 * .grid, height: 8 * .grid)
             Text(stateLabel)
-                .font(.system(size: 13, weight: .medium))
+                .font(.brand(.text, 14, weight: 500))
                 .foregroundStyle(.fg1)
         }
         .padding(.horizontal, 4 * .grid)
@@ -25,29 +25,11 @@ struct AgentStateView: View {
     }
 
     private var stateLabel: String {
-        guard isAgentConnected else { return "Verbinde..." }
-        switch agentState {
-        case .initializing: return "Startet..."
-        case .listening: return "Hört zu"
-        case .thinking: return "Denkt nach..."
-        case .speaking: return "Spricht"
-        case .idle: return "Bereit"
-        case .none: return "Verbinde..."
-        @unknown default: return "Verbunden"
-        }
+        (isAgentConnected ? agentState : nil).label
     }
 
     private var stateBackgroundColor: Color {
-        guard isAgentConnected else { return .gray }
-        switch agentState {
-        case .listening: return .blue
-        case .thinking: return .orange
-        case .speaking: return .green
-        case .initializing: return .yellow
-        case .idle: return .gray
-        case .none: return .gray
-        @unknown default: return .gray
-        }
+        (isAgentConnected ? agentState : nil).color
     }
 
     @ViewBuilder
@@ -67,11 +49,11 @@ struct AgentStateView: View {
             case .idle:
                 Image(systemName: "circle.fill")
                     .font(.system(size: 6))
-                    .foregroundStyle(.gray)
+                    .foregroundStyle(.fg3)
             default:
                 Image(systemName: "circle.fill")
                     .font(.system(size: 6))
-                    .foregroundStyle(.gray)
+                    .foregroundStyle(.fg3)
             }
         }
     }
@@ -83,7 +65,7 @@ private struct ConnectingIndicator: View {
     var body: some View {
         Circle()
             .trim(from: 0, to: 0.7)
-            .stroke(.gray, lineWidth: 2)
+            .stroke(.fg3, lineWidth: 2)
             .rotationEffect(.degrees(rotating ? 360 : 0))
             .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: rotating)
             .onAppear { rotating = true }
@@ -96,10 +78,10 @@ private struct ListeningIndicator: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(.blue.opacity(0.3))
+                .fill(.fgAccent.opacity(0.3))
                 .scaleEffect(pulsing ? 1.3 : 0.8)
             Circle()
-                .fill(.blue)
+                .fill(.fgAccent)
                 .frame(width: 4 * .grid, height: 4 * .grid)
         }
         .animation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true), value: pulsing)
@@ -112,9 +94,9 @@ private struct ThinkingIndicator: View {
 
     var body: some View {
         HStack(spacing: .grid) {
-            ForEach(0..<3, id: \.self) { index in
+            ForEach(0 ..< 3, id: \.self) { index in
                 Circle()
-                    .fill(.orange)
+                    .fill(.fgModerate)
                     .frame(width: 1.5 * .grid, height: 1.5 * .grid)
                     .offset(y: animating ? -2 * .grid : 0)
                     .animation(
@@ -134,9 +116,9 @@ private struct SpeakingIndicator: View {
 
     var body: some View {
         HStack(spacing: .grid) {
-            ForEach(0..<4, id: \.self) { index in
+            ForEach(0 ..< 4, id: \.self) { index in
                 RoundedRectangle(cornerRadius: .grid)
-                    .fill(.green)
+                    .fill(.fgSuccess)
                     .frame(width: .grid, height: animating ? CGFloat([3, 5, 4, 3][index]) * .grid : .grid)
                     .animation(
                         .easeInOut(duration: 0.3 + Double(index) * 0.1)

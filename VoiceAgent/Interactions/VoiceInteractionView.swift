@@ -1,3 +1,4 @@
+import LiveKit
 import SwiftUI
 
 /// A multiplatform view that shows voice-specific interaction controls.
@@ -9,14 +10,19 @@ import SwiftUI
 ///
 /// - Note: The layout is determined by the horizontal size class.
 struct VoiceInteractionView: View {
+    @EnvironmentObject private var session: Session
+
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
-        if horizontalSizeClass == .regular {
-            regular()
-        } else {
-            compact()
+        Group {
+            if horizontalSizeClass == .regular {
+                regular()
+            } else {
+                compact()
+            }
         }
+        .background(LinearGradient(colors: [.bg1, .wash, .bg1], startPoint: .top, endPoint: .bottom))
     }
 
     private func regular() -> some View {
@@ -39,7 +45,7 @@ struct VoiceInteractionView: View {
         ZStack(alignment: .bottom) {
             AgentView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .ignoresSafeArea()
+                .ignoresSafeArea(edges: session.agent.avatarVideoTrack == nil ? [] : .all)
             HStack {
                 Spacer()
                 ScreenShareView()

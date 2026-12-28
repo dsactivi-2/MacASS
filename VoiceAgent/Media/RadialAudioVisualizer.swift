@@ -13,14 +13,7 @@ struct RadialAudioVisualizer: View {
     }
 
     private var baseColor: Color {
-        switch agentState {
-        case .listening: .blue
-        case .thinking: .orange
-        case .speaking: .green
-        case .initializing: .yellow
-        case .idle: .gray
-        @unknown default: .gray
-        }
+        agentState == .listening ? .action : AgentState?(agentState).color
     }
 
     var body: some View {
@@ -32,14 +25,14 @@ struct RadialAudioVisualizer: View {
                 let bands = audioProcessor.bands
                 let avgLevel = CGFloat(bands.reduce(0, +) / max(Float(bands.count), 1))
 
-                for ring in 0..<3 {
+                for ring in 0 ..< 3 {
                     let ringOffset = CGFloat(ring) * baseRadius * 0.35
                     let radius = baseRadius + ringOffset + avgLevel * baseRadius * 0.6
                     let opacity = 1.0 - Double(ring) * 0.3
                     let segments = bands.count
 
                     var path = Path()
-                    for i in 0...segments {
+                    for i in 0 ... segments {
                         let idx = i % segments
                         let angle = (Double(i) / Double(segments)) * .pi * 2 - .pi / 2
                         let bandValue = CGFloat(bands[idx])

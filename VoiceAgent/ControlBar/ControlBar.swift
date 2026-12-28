@@ -16,14 +16,18 @@ struct ControlBar: View {
     @State private var settingsPresented = false
 
     private enum Constants {
-        static let buttonWidth: CGFloat = 16 * .grid
+        #if os(iOS)
+            /// Narrow enough for every button to stay on the screen of an iPhone.
+            static let buttonWidth: CGFloat = 11 * .grid
+        #else
+            static let buttonWidth: CGFloat = 16 * .grid
+        #endif
         static let buttonHeight: CGFloat = 11 * .grid
     }
 
     var body: some View {
         HStack(spacing: .zero) {
             biggerSpacer()
-            controlBarLogo()
             agentStateDot()
             flexibleSpacer()
             if voiceEnabled {
@@ -48,7 +52,7 @@ struct ControlBar: View {
         .buttonStyle(
             ControlBarButtonStyle(
                 foregroundColor: .fg1,
-                backgroundColor: .bg2,
+                backgroundColor: .bg3,
                 borderColor: .separator1
             )
         )
@@ -57,15 +61,15 @@ struct ControlBar: View {
         #if !os(visionOS)
             .overlay(
                 RoundedRectangle(cornerRadius: 7.5 * .grid)
-                    .stroke(.separator1, lineWidth: 1)
+                    .strokeBorder(.separator1, lineWidth: 1)
             )
             .background(
                 RoundedRectangle(cornerRadius: 7.5 * .grid)
-                    .fill(.bg1)
-                    .shadow(color: .black.opacity(0.1), radius: 10, y: 10)
+                    .fill(.bg2)
+                    .shadow(color: .fgAccent.opacity(0.1), radius: 10, y: 4)
             )
             .safeAreaPadding(.bottom, 8 * .grid)
-            .safeAreaPadding(.horizontal, 16 * .grid)
+            .safeAreaPadding(.horizontal, horizontalSizeClass == .regular ? 16 * .grid : 3 * .grid)
         #endif
     }
 
@@ -170,7 +174,7 @@ struct ControlBar: View {
             ControlBarButtonStyle(
                 isToggled: localMedia.isScreenShareEnabled,
                 foregroundColor: .fg1,
-                backgroundColor: .bg2,
+                backgroundColor: .bg3,
                 borderColor: .separator1
             )
         )
@@ -189,42 +193,22 @@ struct ControlBar: View {
             ControlBarButtonStyle(
                 isToggled: chat,
                 foregroundColor: .fg1,
-                backgroundColor: .bg2,
+                backgroundColor: .bg3,
                 borderColor: .separator1
             )
         )
         .disabled(!session.agent.isConnected)
     }
 
-    private func controlBarLogo() -> some View {
-        Image("ActiViLogo")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .frame(width: 6 * .grid, height: 6 * .grid)
-            .clipShape(RoundedRectangle(cornerRadius: .grid))
-            .padding(.trailing, .grid)
-    }
-
     private func agentStateDot() -> some View {
-        Circle()
-            .fill(agentStateColor)
+        let state = session.agent.isConnected ? session.agent.agentState : nil
+        return Circle()
+            .fill(state.color)
             .frame(width: 2 * .grid, height: 2 * .grid)
-            .shadow(color: agentStateColor.opacity(0.6), radius: 4)
-            .animation(.easeInOut(duration: 0.3), value: session.agent.agentState)
+            .animation(.easeInOut(duration: 0.3), value: state)
             .padding(.horizontal, 2 * .grid)
-    }
-
-    private var agentStateColor: Color {
-        guard session.agent.isConnected else { return .gray }
-        switch session.agent.agentState {
-        case .listening: return .blue
-        case .thinking: return .orange
-        case .speaking: return .green
-        case .initializing: return .yellow
-        case .idle: return .gray
-        case .none: return .gray
-        @unknown default: return .gray
-        }
+            .help(state.label)
+            .accessibilityLabel(state.label)
     }
 
     private func settingsButton() -> some View {
