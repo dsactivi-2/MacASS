@@ -46,10 +46,6 @@ struct AgentStateView: View {
                 ThinkingIndicator()
             case .speaking:
                 SpeakingIndicator()
-            case .idle:
-                Image(systemName: "circle.fill")
-                    .font(.system(size: 6))
-                    .foregroundStyle(.fg3)
             default:
                 Image(systemName: "circle.fill")
                     .font(.system(size: 6))

@@ -40,7 +40,7 @@ struct BrandLogo: View {
     var body: some View {
         Image("ActiViLogo")
             .resizable()
-            .aspectRatio(contentMode: .fit)
+            .scaledToFit()
             .frame(width: width)
             .padding(width / 4)
             .background(.white, in: RoundedRectangle(cornerRadius: width * 0.35))
@@ -72,6 +72,7 @@ struct HeaderView: View {
         }
         .padding(.horizontal, 4 * .grid)
         .padding(.vertical, .grid)
+        .background(.bg1) // An avatar video may reach up behind the bar.
     }
 }
 

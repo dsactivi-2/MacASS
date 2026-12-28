@@ -68,11 +68,11 @@ final class SessionManager: ObservableObject {
         applySession(Self.makeSession(for: agent))
     }
 
-    private func applySession(_ s: Session) {
-        let lm = LocalMedia(session: s)
-        session = s
-        localMedia = lm
-        audioOptions = AudioOptions(localMedia: lm)
+    private func applySession(_ newSession: Session) {
+        let newLocalMedia = LocalMedia(session: newSession)
+        session = newSession
+        localMedia = newLocalMedia
+        audioOptions = AudioOptions(localMedia: newLocalMedia)
     }
 
     private static func makeSession(for agent: AgentConfiguration) -> Session {

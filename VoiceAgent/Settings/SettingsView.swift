@@ -102,7 +102,7 @@ struct AgentEditView: View {
         var id: String {
             switch self {
             case .add: "add"
-            case let .edit(a): a.id.uuidString
+            case let .edit(agent): agent.id.uuidString
             }
         }
     }

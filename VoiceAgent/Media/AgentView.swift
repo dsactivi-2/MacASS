@@ -42,7 +42,7 @@ struct AgentView: View {
             } else if session.isConnected {
                 BarAudioVisualizer(audioTrack: nil,
                                    agentState: .listening,
-                                   barColor: .action,
+                                   barColor: .fgAccent,
                                    barCount: 1,
                                    barMinOpacity: 0.1)
                     .frame(maxWidth: 10.5 * .grid, maxHeight: 48 * .grid)
@@ -93,7 +93,7 @@ struct AgentView: View {
         case .bars:
             BarAudioVisualizer(audioTrack: audioTrack,
                                agentState: agentState,
-                               barColor: .action,
+                               barColor: .fgAccent,
                                barCount: 5,
                                barSpacingFactor: 0.05,
                                barMinOpacity: 0.1)

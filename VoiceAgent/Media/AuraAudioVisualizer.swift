@@ -13,7 +13,7 @@ struct AuraAudioVisualizer: View {
     }
 
     private var baseColor: Color {
-        agentState == .listening ? .action : AgentState?(agentState).color
+        AgentState?(agentState).color
     }
 
     private var breathSpeed: Double {
@@ -46,11 +46,11 @@ struct AuraAudioVisualizer: View {
 
                     let wobbleX = CGFloat(sin(time * 1.3 + Double(layer) * 1.1)) * maxRadius * 0.02
                     let wobbleY = CGFloat(cos(time * 0.9 + Double(layer) * 0.7)) * maxRadius * 0.02
-                    let c = CGPoint(x: center.x + wobbleX, y: center.y + wobbleY)
+                    let layerCenter = CGPoint(x: center.x + wobbleX, y: center.y + wobbleY)
 
                     let opacity = (1.0 - layerFraction * 0.6) * (0.15 + Double(avgLevel) * 0.3)
 
-                    let rect = CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)
+                    let rect = CGRect(x: layerCenter.x - radius, y: layerCenter.y - radius, width: radius * 2, height: radius * 2)
                     let circle = Path(ellipseIn: rect)
 
                     context.addFilter(.blur(radius: maxRadius * 0.08 * (1.0 + layerFraction)))
@@ -60,8 +60,13 @@ struct AuraAudioVisualizer: View {
 
                 let coreRadius = maxRadius * 0.22 + avgLevel * maxRadius * 0.08
                 let corePulse = breath * maxRadius * 0.03
-                let r = coreRadius + corePulse
-                let coreRect = CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)
+                let pulsingRadius = coreRadius + corePulse
+                let coreRect = CGRect(
+                    x: center.x - pulsingRadius,
+                    y: center.y - pulsingRadius,
+                    width: pulsingRadius * 2,
+                    height: pulsingRadius * 2
+                )
                 let core = Path(ellipseIn: coreRect)
                 context.opacity = 0.9
                 context.addFilter(.blur(radius: 2))

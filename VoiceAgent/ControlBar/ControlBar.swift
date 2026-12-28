@@ -74,12 +74,12 @@ struct ControlBar: View {
     }
 
     private func flexibleSpacer() -> some View {
-        Spacer()
+        Spacer(minLength: 0)
             .frame(maxWidth: horizontalSizeClass == .regular ? 8 * .grid : 2 * .grid)
     }
 
     private func biggerSpacer() -> some View {
-        Spacer()
+        Spacer(minLength: 0)
             .frame(maxWidth: horizontalSizeClass == .regular ? 8 * .grid : .infinity)
     }
 
@@ -91,7 +91,6 @@ struct ControlBar: View {
 
     private func audioControls() -> some View {
         HStack(spacing: .zero) {
-            Spacer()
             AsyncButton(action: localMedia.toggleMicrophone) {
                 HStack(spacing: .grid) {
                     Image(systemName: localMedia.isMicrophoneEnabled ? "microphone.fill" : "microphone.slash.fill")
@@ -126,14 +125,12 @@ struct ControlBar: View {
                 } label: {
                     Image(systemName: "chevron.up")
                         .font(.system(size: 12, weight: .semibold))
-                        .frame(height: Constants.buttonHeight)
-                        .padding(.horizontal, .grid)
+                        .frame(width: Constants.buttonWidth, height: Constants.buttonHeight)
                         .contentShape(Rectangle())
                 }
             #endif
-            Spacer()
         }
-        .frame(width: Constants.buttonWidth)
+        .frame(minWidth: Constants.buttonWidth)
         .popover(isPresented: $audioOptionsPresented) {
             AudioOptionsSheet()
         }
