@@ -12,12 +12,15 @@ struct AudioOptionsSheet: View {
     @EnvironmentObject private var audioOptions: AudioOptions
     @Environment(\.dismiss) private var dismiss
 
+    @ScaledMetric(relativeTo: .subheadline) private var headingSize = 16
+    @ScaledMetric(relativeTo: .footnote) private var noteSize = 13
+
     @State private var selectedMode: VoiceProcessingMode = .software
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2 * .grid) {
             Text("audio.mode.title")
-                .font(.subheadline)
+                .font(.brand(.title, headingSize))
                 .foregroundStyle(.fg3)
 
             Picker("audio.mode.title", selection: $selectedMode) {
@@ -29,13 +32,13 @@ struct AudioOptionsSheet: View {
             .labelsHidden()
 
             Text(modeDescription)
-                .font(.footnote)
+                .font(.brand(.text, noteSize))
                 .foregroundStyle(.fg3)
                 .fixedSize(horizontal: false, vertical: true)
 
             if let error = audioOptions.applyError {
                 Text(error.localizedDescription)
-                    .font(.footnote)
+                    .font(.brand(.text, noteSize))
                     .foregroundStyle(.fgSerious)
                     .fixedSize(horizontal: false, vertical: true)
             }

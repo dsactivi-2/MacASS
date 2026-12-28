@@ -29,11 +29,7 @@ struct StartView: View {
     }
 
     private func bars() -> some View {
-        Image("ActiViLogo")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .frame(width: 20 * .grid, height: 20 * .grid)
-            .clipShape(RoundedRectangle(cornerRadius: 4 * .grid))
+        BrandLogo(width: 20 * .grid)
     }
 
     private func tip() -> some View {
@@ -45,7 +41,7 @@ struct StartView: View {
             Text("connect.tip")
                 .foregroundStyle(.fg3)
         }
-        .font(.system(size: 12))
+        .font(.brand(.text, 13))
         .multilineTextAlignment(.center)
         .safeAreaPadding(.horizontal, horizontalSizeClass == .regular ? 32 * .grid : 16 * .grid)
         .safeAreaPadding(.vertical)
@@ -91,14 +87,15 @@ struct StartView: View {
                 Image(systemName: "chevron.down")
                     .font(.system(size: 10))
             }
-            .font(.system(size: 13, weight: .medium))
+            .font(.brand(.text, 14, weight: 500))
             .foregroundStyle(.fg1)
             .padding(.horizontal, 4 * .grid)
-            .padding(.vertical, 2 * .grid)
+            .frame(minHeight: .minTarget)
             .background(
-                RoundedRectangle(cornerRadius: .cornerRadiusLarge)
-                    .stroke(.separator1, lineWidth: 1)
+                RoundedRectangle(cornerRadius: .cornerRadiusSmall)
+                    .strokeBorder(.separator1, lineWidth: 1)
             )
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .sheet(isPresented: $settingsPresented) {
@@ -114,8 +111,9 @@ struct StartView: View {
                 Image(systemName: "slider.horizontal.3")
                 Text("audio.title")
             }
-            .font(.system(size: 13))
+            .font(.brand(.text, 14))
             .foregroundStyle(.fg3)
+            .frame(minHeight: .minTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

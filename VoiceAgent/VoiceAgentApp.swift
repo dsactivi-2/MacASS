@@ -6,25 +6,31 @@ import SwiftUI
 struct VoiceAgentApp: App {
     @StateObject private var agentStore = AgentStore.shared
     @StateObject private var sessionManager = SessionManager()
+    @State private var darkMode = false
 
     var body: some Scene {
         WindowGroup {
-            if let session = sessionManager.session,
-               let localMedia = sessionManager.localMedia,
-               let audioOptions = sessionManager.audioOptions
-            {
-                AppView()
-                    .environmentObject(session)
-                    .environmentObject(localMedia)
-                    .environmentObject(audioOptions)
-                    .environmentObject(agentStore)
-                    .environment(\.voiceEnabled, true)
-                    .environment(\.videoEnabled, true)
-                    .environment(\.textEnabled, true)
-            } else {
-                SetupRequiredView()
-                    .environmentObject(agentStore)
+            Group {
+                if let session = sessionManager.session,
+                   let localMedia = sessionManager.localMedia,
+                   let audioOptions = sessionManager.audioOptions
+                {
+                    AppView()
+                        .environmentObject(session)
+                        .environmentObject(localMedia)
+                        .environmentObject(audioOptions)
+                        .environmentObject(agentStore)
+                        .environment(\.voiceEnabled, true)
+                        .environment(\.videoEnabled, true)
+                        .environment(\.textEnabled, true)
+                } else {
+                    SetupRequiredView()
+                        .environmentObject(agentStore)
+                }
             }
+            .environment(\.darkMode, $darkMode)
+            .tint(.fgAccent)
+            .preferredColorScheme(darkMode ? .dark : .light)
         }
         .onChange(of: agentStore.selectedAgentID) {
             if let agent = agentStore.selectedAgent {
@@ -62,11 +68,11 @@ final class SessionManager: ObservableObject {
         applySession(Self.makeSession(for: agent))
     }
 
-    private func applySession(_ s: Session) {
-        let lm = LocalMedia(session: s)
-        session = s
-        localMedia = lm
-        audioOptions = AudioOptions(localMedia: lm)
+    private func applySession(_ newSession: Session) {
+        let newLocalMedia = LocalMedia(session: newSession)
+        session = newSession
+        localMedia = newLocalMedia
+        audioOptions = AudioOptions(localMedia: newLocalMedia)
     }
 
     private static func makeSession(for agent: AgentConfiguration) -> Session {

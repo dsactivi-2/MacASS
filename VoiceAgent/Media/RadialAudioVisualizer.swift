@@ -13,14 +13,7 @@ struct RadialAudioVisualizer: View {
     }
 
     private var baseColor: Color {
-        switch agentState {
-        case .listening: .blue
-        case .thinking: .orange
-        case .speaking: .green
-        case .initializing: .yellow
-        case .idle: .gray
-        @unknown default: .gray
-        }
+        AgentState?(agentState).color
     }
 
     var body: some View {
@@ -32,24 +25,24 @@ struct RadialAudioVisualizer: View {
                 let bands = audioProcessor.bands
                 let avgLevel = CGFloat(bands.reduce(0, +) / max(Float(bands.count), 1))
 
-                for ring in 0..<3 {
+                for ring in 0 ..< 3 {
                     let ringOffset = CGFloat(ring) * baseRadius * 0.35
                     let radius = baseRadius + ringOffset + avgLevel * baseRadius * 0.6
                     let opacity = 1.0 - Double(ring) * 0.3
                     let segments = bands.count
 
                     var path = Path()
-                    for i in 0...segments {
-                        let idx = i % segments
-                        let angle = (Double(i) / Double(segments)) * .pi * 2 - .pi / 2
+                    for segment in 0 ... segments {
+                        let idx = segment % segments
+                        let angle = (Double(segment) / Double(segments)) * .pi * 2 - .pi / 2
                         let bandValue = CGFloat(bands[idx])
-                        let wobble = sin(time * 2.0 + Double(i) * 0.5 + Double(ring)) * 0.03
-                        let r = radius + bandValue * baseRadius * 0.8 + CGFloat(wobble) * baseRadius
+                        let wobble = sin(time * 2.0 + Double(segment) * 0.5 + Double(ring)) * 0.03
+                        let pointRadius = radius + bandValue * baseRadius * 0.8 + CGFloat(wobble) * baseRadius
                         let point = CGPoint(
-                            x: center.x + r * cos(angle),
-                            y: center.y + r * sin(angle)
+                            x: center.x + pointRadius * cos(angle),
+                            y: center.y + pointRadius * sin(angle)
                         )
-                        if i == 0 {
+                        if segment == 0 {
                             path.move(to: point)
                         } else {
                             path.addLine(to: point)

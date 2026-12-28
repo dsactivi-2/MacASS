@@ -53,18 +53,10 @@ struct AppView: View {
                 }
             }
         #endif
-            .background(.bg1)
-        #if os(macOS)
-            .toolbar {
-                ToolbarItem(placement: .navigation) {
-                    Image("ActiViLogo")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 5 * .grid, height: 5 * .grid)
-                        .clipShape(RoundedRectangle(cornerRadius: .grid))
-                }
+            .safeAreaInset(edge: .top) {
+                HeaderView(showsLogo: session.isConnected)
             }
-        #endif
+            .background(.bg1)
             .animation(.default, value: chat)
             .animation(.default, value: session.isConnected)
             .animation(.default, value: session.error?.localizedDescription)
@@ -97,7 +89,7 @@ struct AppView: View {
                 TextInteractionView(keyboardFocus: $keyboardFocus)
             } else {
                 VoiceInteractionView()
-                    .overlay(alignment: .bottom) {
+                    .overlay(alignment: .top) {
                         agentListening()
                             .padding()
                     }

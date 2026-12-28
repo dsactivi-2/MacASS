@@ -14,18 +14,41 @@ struct ControlBar: View {
 
     @State private var audioOptionsPresented = false
     @State private var settingsPresented = false
+    @State private var isNarrow = false
 
     private enum Constants {
-        static let buttonWidth: CGFloat = 16 * .grid
+        #if os(iOS)
+            /// Narrow enough for every button to stay on the screen of an iPhone.
+            static let buttonWidth: CGFloat = 11 * .grid
+            /// Room for every button plus the state dot on an iPhone. Below that, as with
+            /// Display Zoom (320 points), the dot is left out so that every button fits.
+            static let fullWidth: CGFloat = 90 * .grid
+        #else
+            static let buttonWidth: CGFloat = 16 * .grid
+        #endif
         static let buttonHeight: CGFloat = 11 * .grid
     }
 
     var body: some View {
+        #if os(iOS)
+            // The frame follows the available width even if the bar itself is wider.
+            // One bar for both widths keeps an open sheet or popover alive on rotation.
+            bar()
+                .frame(minWidth: 0, maxWidth: .infinity)
+                .onGeometryChange(for: Bool.self) { $0.size.width < Constants.fullWidth } action: { isNarrow = $0 }
+        #else
+            // The bar sets the minimum width of the window.
+            bar()
+        #endif
+    }
+
+    private func bar() -> some View {
         HStack(spacing: .zero) {
             biggerSpacer()
-            controlBarLogo()
-            agentStateDot()
-            flexibleSpacer()
+            if !isNarrow {
+                agentStateDot()
+                flexibleSpacer()
+            }
             if voiceEnabled {
                 audioControls()
                 flexibleSpacer()
@@ -48,7 +71,7 @@ struct ControlBar: View {
         .buttonStyle(
             ControlBarButtonStyle(
                 foregroundColor: .fg1,
-                backgroundColor: .bg2,
+                backgroundColor: .bg3,
                 borderColor: .separator1
             )
         )
@@ -57,25 +80,25 @@ struct ControlBar: View {
         #if !os(visionOS)
             .overlay(
                 RoundedRectangle(cornerRadius: 7.5 * .grid)
-                    .stroke(.separator1, lineWidth: 1)
+                    .strokeBorder(.separator1, lineWidth: 1)
             )
             .background(
                 RoundedRectangle(cornerRadius: 7.5 * .grid)
-                    .fill(.bg1)
-                    .shadow(color: .black.opacity(0.1), radius: 10, y: 10)
+                    .fill(.bg2)
+                    .shadow(color: .fgAccent.opacity(0.1), radius: 10, y: 4)
             )
             .safeAreaPadding(.bottom, 8 * .grid)
-            .safeAreaPadding(.horizontal, 16 * .grid)
+            .safeAreaPadding(.horizontal, horizontalSizeClass == .regular ? 16 * .grid : isNarrow ? .grid : 3 * .grid)
         #endif
     }
 
     private func flexibleSpacer() -> some View {
-        Spacer()
+        Spacer(minLength: 0)
             .frame(maxWidth: horizontalSizeClass == .regular ? 8 * .grid : 2 * .grid)
     }
 
     private func biggerSpacer() -> some View {
-        Spacer()
+        Spacer(minLength: 0)
             .frame(maxWidth: horizontalSizeClass == .regular ? 8 * .grid : .infinity)
     }
 
@@ -87,7 +110,6 @@ struct ControlBar: View {
 
     private func audioControls() -> some View {
         HStack(spacing: .zero) {
-            Spacer()
             AsyncButton(action: localMedia.toggleMicrophone) {
                 HStack(spacing: .grid) {
                     Image(systemName: localMedia.isMicrophoneEnabled ? "microphone.fill" : "microphone.slash.fill")
@@ -122,14 +144,12 @@ struct ControlBar: View {
                 } label: {
                     Image(systemName: "chevron.up")
                         .font(.system(size: 12, weight: .semibold))
-                        .frame(height: Constants.buttonHeight)
-                        .padding(.horizontal, .grid)
+                        .frame(width: Constants.buttonWidth, height: Constants.buttonHeight)
                         .contentShape(Rectangle())
                 }
             #endif
-            Spacer()
         }
-        .frame(width: Constants.buttonWidth)
+        .fixedSize(horizontal: true, vertical: false)
         .popover(isPresented: $audioOptionsPresented) {
             AudioOptionsSheet()
         }
@@ -170,7 +190,7 @@ struct ControlBar: View {
             ControlBarButtonStyle(
                 isToggled: localMedia.isScreenShareEnabled,
                 foregroundColor: .fg1,
-                backgroundColor: .bg2,
+                backgroundColor: .bg3,
                 borderColor: .separator1
             )
         )
@@ -189,42 +209,22 @@ struct ControlBar: View {
             ControlBarButtonStyle(
                 isToggled: chat,
                 foregroundColor: .fg1,
-                backgroundColor: .bg2,
+                backgroundColor: .bg3,
                 borderColor: .separator1
             )
         )
         .disabled(!session.agent.isConnected)
     }
 
-    private func controlBarLogo() -> some View {
-        Image("ActiViLogo")
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .frame(width: 6 * .grid, height: 6 * .grid)
-            .clipShape(RoundedRectangle(cornerRadius: .grid))
-            .padding(.trailing, .grid)
-    }
-
     private func agentStateDot() -> some View {
-        Circle()
-            .fill(agentStateColor)
+        let state = session.agent.isConnected ? session.agent.agentState : nil
+        return Circle()
+            .fill(state.color)
             .frame(width: 2 * .grid, height: 2 * .grid)
-            .shadow(color: agentStateColor.opacity(0.6), radius: 4)
-            .animation(.easeInOut(duration: 0.3), value: session.agent.agentState)
+            .animation(.easeInOut(duration: 0.3), value: state)
             .padding(.horizontal, 2 * .grid)
-    }
-
-    private var agentStateColor: Color {
-        guard session.agent.isConnected else { return .gray }
-        switch session.agent.agentState {
-        case .listening: return .blue
-        case .thinking: return .orange
-        case .speaking: return .green
-        case .initializing: return .yellow
-        case .idle: return .gray
-        case .none: return .gray
-        @unknown default: return .gray
-        }
+            .help(state.label)
+            .accessibilityLabel(state.label)
     }
 
     private func settingsButton() -> some View {

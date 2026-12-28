@@ -42,47 +42,49 @@ struct AgentView: View {
             } else if session.isConnected {
                 BarAudioVisualizer(audioTrack: nil,
                                    agentState: .listening,
+                                   barColor: .fgAccent,
                                    barCount: 1,
                                    barMinOpacity: 0.1)
                     .frame(maxWidth: 10.5 * .grid, maxHeight: 48 * .grid)
                     .transition(.opacity)
             }
 
-            if session.agent.audioTrack != nil || session.isConnected {
-                VStack {
-                    Spacer()
-                    HStack(spacing: 2 * .grid) {
-                        ForEach(VisualizerStyle.allCases, id: \.self) { style in
-                            Button {
-                                visualizerStyle = style
-                            } label: {
-                                Text(style.rawValue)
-                                    .font(.system(size: 11, weight: visualizerStyle == style ? .semibold : .regular))
-                                    .foregroundStyle(visualizerStyle == style ? .white : .white.opacity(0.5))
-                                    .padding(.horizontal, 3 * .grid)
-                                    .padding(.vertical, 1.5 * .grid)
-                                    .background(
-                                        Capsule()
-                                            .fill(visualizerStyle == style ? .white.opacity(0.2) : .clear)
-                                    )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, 3 * .grid)
-                    .padding(.vertical, 1.5 * .grid)
-                    .background(
-                        Capsule()
-                            .fill(.black.opacity(0.4))
-                            .overlay(Capsule().stroke(.white.opacity(0.1), lineWidth: 0.5))
-                    )
-                    .padding(.bottom, 2 * .grid)
+            if session.agent.avatarVideoTrack == nil, session.agent.audioTrack != nil || session.isConnected {
+                // Next to the chat the view is too narrow for the switch, so it is left out there.
+                ViewThatFits(in: .horizontal) {
+                    styleSwitch()
+                    Color.clear.frame(width: 0)
                 }
+                .frame(maxHeight: .infinity, alignment: .bottom)
             }
         }
         .animation(.snappy, value: session.agent.audioTrack?.id)
         .animation(.easeInOut(duration: 0.3), value: visualizerStyle)
         .matchedGeometryEffect(id: "agent", in: namespace!)
+    }
+
+    private func styleSwitch() -> some View {
+        HStack(spacing: .grid) {
+            ForEach(VisualizerStyle.allCases, id: \.self) { style in
+                Button {
+                    visualizerStyle = style
+                } label: {
+                    Text(style.rawValue)
+                        .font(.brand(.text, 13, weight: visualizerStyle == style ? 600 : 400))
+                        .foregroundStyle(visualizerStyle == style ? .fg1 : .fg3)
+                        .lineLimit(1)
+                        .padding(.horizontal, 3 * .grid)
+                        .frame(minHeight: .minTarget)
+                        .background(visualizerStyle == style ? .bg3 : .clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.grid)
+        .background(.bg1, in: Capsule())
+        .overlay(Capsule().strokeBorder(.separator1, lineWidth: 1))
+        .padding(.bottom, 2 * .grid)
     }
 
     @ViewBuilder
@@ -91,6 +93,7 @@ struct AgentView: View {
         case .bars:
             BarAudioVisualizer(audioTrack: audioTrack,
                                agentState: agentState,
+                               barColor: .fgAccent,
                                barCount: 5,
                                barSpacingFactor: 0.05,
                                barMinOpacity: 0.1)

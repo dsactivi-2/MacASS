@@ -6,19 +6,15 @@ struct SetupRequiredView: View {
 
     var body: some View {
         VStack(spacing: 8 * .grid) {
-            Image("ActiViLogo")
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 20 * .grid, height: 20 * .grid)
-                .clipShape(RoundedRectangle(cornerRadius: 4 * .grid))
+            BrandLogo(width: 20 * .grid)
 
             VStack(spacing: 2 * .grid) {
                 Text("Agent einrichten")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.brand(.title, 22))
                     .foregroundStyle(.fg1)
 
                 Text("Bitte zuerst einen Agent konfigurieren, um eine Verbindung herzustellen.")
-                    .font(.system(size: 14))
+                    .font(.brand(.text, 14))
                     .foregroundStyle(.fg3)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 300)
@@ -37,6 +33,9 @@ struct SetupRequiredView: View {
             .buttonStyle(ProminentButtonStyle())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .top) {
+            HeaderView(showsLogo: false)
+        }
         .background(.bg1)
         .sheet(isPresented: $settingsPresented) {
             SettingsView(store: agentStore)

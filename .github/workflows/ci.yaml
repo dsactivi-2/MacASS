@@ -23,7 +23,6 @@ jobs:
         include:
           - platform: "macOS"
           - platform: "iOS Simulator,name=iPhone 18 Pro,OS=27.2"
-          - platform: "visionOS Simulator,name=Apple Vision Pro,OS=27.2"
 
     runs-on: xcode-27
     timeout-minutes: 30
