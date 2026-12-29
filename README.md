@@ -1,98 +1,98 @@
-<img src="./.github/assets/app-icon.png" alt="Voice Agent App Icon" width="100" height="100">
+# MacASS & I-ASS
 
-# Swift Voice Agent starter app
+MacASS (macOS) und I-ASS (iPhone/iPad) sind SwiftUI-Apps für Sprach-, Text- und Videointeraktion mit LiveKit-Voice-Agenten. Die App ist aus LiveKits `agent-starter-swift` entstanden und wird unter dem Activi-AI-Design weiterentwickelt.
 
-This starter app template for [LiveKit Agents](https://docs.livekit.io/agents/overview/) provides a simple voice interface using the [LiveKit Swift SDK](https://github.com/livekit/client-sdk-swift). It supports [voice](https://docs.livekit.io/agents/start/voice-ai), [transcriptions](https://docs.livekit.io/agents/build/text/), [live video input](https://docs.livekit.io/agents/build/vision/#video), and [virtual avatars](https://docs.livekit.io/agents/integrations/avatar/).
+- **Aktueller Stand:** Version `1.3.0` (Build `1`)
+- **Plattformen:** macOS 15+, iOS/iPadOS 18+ (visionOS wird nicht mehr unterstützt)
+- **Bundle-ID:** `ai.activi.ass`, Broadcast-Erweiterung `ai.activi.ass.broadcast`
+- **App Group:** `group.ai.activi.ass`
+- **Swift:** App-Target Swift 6 mit `MainActor` als Standard-Isolation; Broadcast-Erweiterung Swift 5.0
 
-This template is compatible with iOS, iPadOS, macOS, and visionOS and is free for you to use or modify as you see fit.
+## Funktionen
 
-<img src="./.github/assets/screenshot.png" alt="Voice Agent Screenshot" height="500">
+- Sprach-, Text- und Videointeraktion mit LiveKit-Agenten über das LiveKit-Swift-SDK
+- Agenten in der App anlegen, bearbeiten und auswählen (Name, Token-Server-ID, Dispatch-Name)
+- Agentenzustand mit Text und Farbe, drei Audio-Visualizer (Bars, Radial, Aura; Standard: Aura)
+- Avatar-Video, lokale Kameravorschau und Bildschirmfreigabe
+- Audiosteuerung inklusive Geräteauswahl (macOS), Audio-Optionen und Stummschaltung
+- Chatverlauf und Texteingabe
+- Hell/Dunkel-Umschaltung; die App startet immer hell, die Wahl gilt bis zum Beenden
+- iOS-Bildschirmfreigabe über die ReplayKit-Erweiterung `BroadcastExtension`
 
-## Getting started
+## Voraussetzungen
 
-Run the following command to clone this template using the LiveKit CLI. This will create a new Xcode project in the current directory.
+- macOS mit Xcode 27 (CI nutzt `xcode-27`; lokal geprüft mit Xcode 27.3)
+- Für die Geräteinstallation: angeschlossenes iPhone/iPad mit aktiviertem Entwicklermodus und vertrauenswürdiger Entwickler-App
+- SwiftPM-Abhängigkeiten (in `Package.resolved` gepinnt): LiveKit `2.21.0`, LiveKitComponents `0.1.7` sowie die transitiven LiveKit-Pakete
 
-```bash
-lk app create --template agent-starter-swift
+## Schnellstart
+
+Projekt in Xcode öffnen:
+
+```sh
+open VoiceAgent.xcodeproj
 ```
 
-Then, build and run the app from Xcode by opening `VoiceAgent.xcodeproj`. You may need to adjust your app signing settings to run the app on your device.
+Oder über die Kommandozeile bauen:
 
-The app is configured to connect to the LiveKit homepage agent by default, which you can also try at [livekit.com](https://www.livekit.com). That agent takes voice and text input only, so video and screen sharing are hidden until you point the app at your own agent (see [Connect to your agent](#connect-to-your-agent)).
+```sh
+# macOS
+xcodebuild build -project VoiceAgent.xcodeproj -scheme VoiceAgent \
+  -destination 'platform=macOS' -derivedDataPath build \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY=
 
-> [!NOTE]
-> To set up without the LiveKit CLI, clone the repository via git.
-
-## Connect to your agent
-
-To switch from the default agent to your own, you first need a LiveKit agent to speak with. For a no-code setup, use the [Agent Builder](https://docs.livekit.io/agents/start/builder/). For more customization, try our starter agent for [Python](https://github.com/livekit-examples/agent-starter-python), [Node.js](https://github.com/livekit-examples/agent-starter-node), or [create your own from scratch](https://docs.livekit.io/agents/start/voice-ai/).
-
-Second, you need a token server. For development, the easiest option is the [development token server](https://docs.livekit.io/frontends/build/authentication/development-token-server/): switch on the **Development token server** toggle on your project's [Settings](https://cloud.livekit.io/projects/p_/settings/project) page in LiveKit Cloud and copy the **Token server ID** below it.
-
-Then edit `AgentToConnect.current` in `VoiceAgent/VoiceAgentApp.swift`:
-
-```swift
-static let current: Self = .development(id: "your-token-server-id")
+# iOS-Simulator
+xcodebuild build -project VoiceAgent.xcodeproj -scheme VoiceAgent \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY=
 ```
 
-That single value picks the token source and determines whether video and screen share input are enabled. For any other setup, add a case with your own [token source](#token-generation-in-production).
+Stilprüfung:
 
-## Feature overview
-
-This starter app supports several features of the agents framework and is easily configurable to enable or disable them in code based on your needs as you adapt this template to your own use case.
-
-### Text, video, and voice input
-
-This app supports text, video, and/or voice input according to the needs of your agent. To update the features enabled in the app, edit `VoiceAgent/VoiceAgentApp.swift` and modify the `.environment()` modifiers to enable or disable features:
-
-```swift
-.environment(\.voiceEnabled, true)                                 // Enable voice input
-.environment(\.videoEnabled, AgentToConnect.current.videoEnabled)  // Video and screen share input
-.environment(\.textEnabled, true)                                  // Enable text input
+```sh
+swiftlint lint --strict --reporter github-actions-logging VoiceAgent BroadcastExtension
+swiftformat VoiceAgent BroadcastExtension --lint --reporter github-actions-log
 ```
 
-Voice and text are enabled by default; video follows `AgentToConnect.current`, since the default homepage agent does not accept it. To override a feature, replace its value with `true` or `false`.
+Im sauberen CI-Checkout laufen `swiftlint lint --strict` und `swiftformat --lint .` ohne Pfadangabe, weil dort kein lokales `build/` liegt.
 
-Available input types:
-- `.voice`: Allows the user to speak to the agent using their microphone. **Requires microphone permissions.**
-- `.text`: Allows the user to type to the agent. See [the docs](https://docs.livekit.io/agents/build/text/) for more details.
-- `.video`: Allows the user to share their camera or screen to the agent. This requires a supported model like the Gemini Live API. See [the docs](https://docs.livekit.io/agents/build/vision/#video) for more details.
+## Agent einrichten
 
-If you have trouble with screen sharing, refer to [the docs](https://docs.livekit.io/home/client/tracks/screenshare/) for more setup instructions.
+Die App hat keinen fest verdrahteten Demo-Agenten. Beim ersten Start erscheint der Einrichtungsbildschirm:
 
-### Session
+1. **Agent-Name:** frei wählbar, z. B. `Mein Sales Agent`
+2. **Token Server ID:** in LiveKit Cloud unter *Projekt → Settings → Development Token Server* kopieren
+3. **Agent Dispatch Name:** `agent_name` aus dem Agent-Code oder die Spalte *Dispatch Name* aus `lk agent list`
 
-The app is built on top of two main observable components from the [LiveKit Swift SDK](https://github.com/livekit/client-sdk-swift):
-- `Session` object to connect to the LiveKit infrastructure, interact with the `Agent` and its local state, and send/receive text messages.
-- `LocalMedia` object to manage the local media tracks (audio, video, screen sharing) and their lifecycle.
+Die Einstellungen werden lokal in `UserDefaults` gespeichert (`savedAgents`, `selectedAgentID`). Die App verwendet derzeit `DevelopmentTokenSource`; für den Produktiveinsatz muss der Tokenfluss durch einen eigenen Token-Server bzw. `EndpointTokenSource` ersetzt werden.
 
-### Preconnect audio buffer
+## Tests und CI
 
-This app enables `preConnectAudio` by default to capture and buffer audio before the room connection completes. This allows the connection to appear "instant" from the user's perspective and makes your app more responsive. To disable this feature, set `preConnectAudio` to `false` in `SessionOptions` when creating the `Session`.
+`.github/workflows/ci.yaml` baut auf `xcode-27` für macOS und den iOS-Simulator (iPhone 18 Pro, OS 27.2) und führt SwiftLint sowie SwiftFormat aus. Es läuft derzeit kein Testlauf; in `main` fehlt das in den Schemes referenzierte Target `VoiceAgentTests`.
 
-### Virtual avatar support
+## Installation und Verteilung
 
-If your agent publishes a [virtual avatar](https://docs.livekit.io/agents/integrations/avatar/), this app will automatically render the avatar's camera feed in `AgentView` when available.
+### iPhone/iPad
 
-## Token generation in production
+Die App wird mit dem kostenlosen Personal Team signiert und über Kabel mit Xcode bzw. `devicectl` installiert. Dafür muss auf dem Gerät der Entwicklermodus aktiviert und die Entwickler-App einmal unter *Einstellungen → Allgemein → VPN & Geräteverwaltung* vertraut werden. Freie Provisioning-Profile sind etwa 7 Tage gültig; danach ist eine Neuinstallation nötig.
 
-In production, you'll need to develop a solution to [generate tokens for your users](https://docs.livekit.io/home/server/generating-tokens/) that integrates with your authentication system. Replace the `DevelopmentTokenSource` in `AgentToConnect.tokenSource` with an `EndpointTokenSource` (as the homepage agent case does) or your own `TokenSourceFixed` or `TokenSourceConfigurable` implementation.
+### macOS
 
-## Running on Simulator
+Das lokal erzeugte DMG ist derzeit **nur für Apple Silicon (arm64)** gedacht und mit **Apple Development** signiert, nicht mit Developer ID und nicht notarisiert. Auf anderen Macs blockiert Gatekeeper den ersten Start; er muss über *Rechtsklick → Öffnen* bzw. *Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen* freigegeben werden. Für eine warnungsfreie Verteilung sind ein Developer-ID-Application-Zertifikat und Notarisierung erforderlich.
 
-To use this template with video (or screen sharing) input, you need to run the app on a physical device. Testing on the Simulator will still support voice and text modes, as well as virtual avatars.
+Die im Repo liegende `MacASS-1.1.0.dmg` ist ein älterer Stand und nicht der aktuelle Build.
 
-## Submitting to the App Store
+Details zu Architektur, Signierung und Verteilung stehen in [`docs/architektur.md`](docs/architektur.md).
 
-`LiveKitWebRTC.xcframework`, which is part of the LiveKit Swift SDK, does not contain dSYMs. Submitting the app to the App Store will result in the following warning:
+## Dokumentation
 
-```
-The archive did not include a dSYM for the LiveKitWebRTC.framework with the UUIDs [...]. Ensure that the archive's dSYM folder includes a DWARF file for LiveKitWebRTC.framework with the expected UUIDs.
-```
+| Datei | Inhalt |
+|---|---|
+| [`docs/architektur.md`](docs/architektur.md) | Architektur, Datenfluss, Plattformunterschiede, Build und Verteilung |
+| [`docs/adr/README.md`](docs/adr/README.md) | Verzeichnis der Architecture Decision Records |
+| [`AGENTS.md`](AGENTS.md) | Arbeitsregeln, Befehle und Projektstruktur für Agenten |
+| [`CLAUDE.md`](CLAUDE.md) | Verweis auf die gemeinsame Projektanleitung |
 
-It will **not prevent** the app from being submitted to the App Store or passing the review process.
+## Herkunft und Lizenz
 
-## Contributing
-
-This template is open source and we welcome contributions! Please open a PR or issue through GitHub, and don't forget to join us in the [LiveKit Community Slack](https://livekit.io/join-slack)!
-
+Das Projekt basiert auf LiveKits `agent-starter-swift`. Die Lizenz liegt in [`LICENSE`](LICENSE) (MIT, LiveKit, Inc.). Die mitgelieferten Markenschriften stehen unter ihren jeweiligen Lizenzen in `VoiceAgent/Brand/Fonts/`.
