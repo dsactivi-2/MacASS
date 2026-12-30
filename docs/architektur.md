@@ -84,6 +84,7 @@ flowchart TD
 - `VoiceAgent/Chat/`
   - `ChatView` nutzt `ChatScrollView` aus LiveKitComponents und stellt Nutzer- und Agenten-Transkripte als Blasen dar.
   - `ChatInputView` sendet Text über `session.send(text:)`; der Verlauf wird beim Trennen über `session.restoreMessageHistory([])` geleert.
+- Oberflächentexte sind deutsch: feste Texte in den Views und Schlüssel in `Localizable.xcstrings` (Quellsprache `de`).
 
 ### Audio
 
@@ -184,8 +185,7 @@ Die App Group `group.ai.activi.ass` ist auf beiden Plattformen in den Entitlemen
 - Kein Testtarget in `main`: Die Schemes verweisen auf `VoiceAgentTests`, das Target fehlt aber im Projekt; CI führt keine Tests aus.
 - Keine Notarisierung und kein Developer-ID-Zertifikat im aktuellen Signierungs-Setup; macOS-DMG und iOS-Installation sind auf lokale Entwicklung/Test beschränkt.
 - `DevelopmentTokenSource` ist ein Entwicklungs-Tokenfluss, kein Produktions-Token-Server.
-- Reste der LiveKit-Vorlage: alte `VoiceAgent.xcconfig`, `taskfile.yaml`, visionOS-Zweige und englische Lokalisierungsschlüssel in `Localizable.xcstrings`.
-- Einige UI-Texte sind fest auf Deutsch im Code, andere laufen über `Localizable.xcstrings` mit englischen Vorlagentexten.
+- Reste der LiveKit-Vorlage: alte `VoiceAgent.xcconfig`, `taskfile.yaml` und visionOS-Zweige.
 - `MacASS-1.1.0.dmg` ist als Binärdatei im Repo eingecheckt, obwohl aktuelle DMGs nicht versioniert werden.
 
 ## 10. Architecture Decision Records
