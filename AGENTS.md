@@ -34,15 +34,20 @@ xcodebuild build -project VoiceAgent.xcodeproj -scheme VoiceAgent \
 xcrun devicectl device install app --device <UDID> \
   build/Build/Products/Debug-iphoneos/VoiceAgent.app
 
+# Tests (macOS; die CI führt sie ebenfalls aus)
+xcodebuild test -project VoiceAgent.xcodeproj -scheme VoiceAgent \
+  -destination 'platform=macOS' -derivedDataPath build \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY=
+
 # Stilprüfung (wie die CI, aber nur Projektordner; sonst lintet sie build/SourcePackages mit)
-swiftlint lint --strict --reporter github-actions-logging VoiceAgent BroadcastExtension
-swiftformat VoiceAgent BroadcastExtension --lint --reporter github-actions-log
+swiftlint lint --strict --reporter github-actions-logging VoiceAgent VoiceAgentTests BroadcastExtension
+swiftformat VoiceAgent VoiceAgentTests BroadcastExtension --lint --reporter github-actions-log
 ```
 
 Im sauberen CI-Checkout laufen `swiftlint lint --strict` und `swiftformat --lint .` ohne Pfadangabe, weil es dort kein `build/` gibt.
 
-- `.github/workflows/ci.yaml` baut auf `xcode-27` für macOS und den iOS-Simulator und lintet. Es läuft kein Testlauf.
-- In `main` fehlt das in den Schemes referenzierte Target `VoiceAgentTests`; ein Testlauf ist dort nicht eingerichtet.
+- `.github/workflows/ci.yaml` baut auf `xcode-27` für macOS und den iOS-Simulator, lintet und führt die Tests unter macOS aus.
+- `VoiceAgentTests` ist in der Scheme `VoiceAgent` eingetragen und nutzt Swift Testing. Die CI führt die Tests im Job `Test` unter macOS aus; iOS-Simulator-Tests sind noch nicht eingerichtet.
 - `build/` ist lokales Bauverzeichnis (auch Revyl) und wird nicht committet.
 - Die im Repo liegende `MacASS-1.1.0.dmg` ist ein altes Artefakt; aktuelle DMGs werden lokal gebaut und nicht versioniert.
 
@@ -62,7 +67,8 @@ Im sauberen CI-Checkout laufen `swiftlint lint --strict` und `swiftformat --lint
 | `VoiceAgent/Helpers/Style.swift` | 4-pt-Raster (`.grid`), Radien, Knopfstile |
 | `VoiceAgent/Assets.xcassets/` | App-Icon, Logo, Farben (`fg*`, `bg*`, `action`, `onAction`, `separator*`, `wash`) |
 | `BroadcastExtension/` | iOS-Bildschirmfreigabe (ReplayKit über `LKSampleHandler`), nur iOS, App Group `group.ai.activi.ass` |
-| `VoiceAgent.xcodeproj` | Targets `VoiceAgent` und `BroadcastExtension`; Schemes; gepinnte SwiftPM-Pakete |
+| `VoiceAgentTests/` | Unit-Tests (Swift Testing) für AgentState-Labels, Markenfarben und Visualizer-Pfad |
+| `VoiceAgent.xcodeproj` | Targets `VoiceAgent`, `BroadcastExtension` und `VoiceAgentTests`; Schemes; gepinnte SwiftPM-Pakete |
 | `.revyl/config.yaml` | Revyl-Vorschau-Build für den iOS-Simulator, Ausgabe in `build/` |
 | `docs/architektur.md`, `docs/adr/` | Architekturunterlage und Architekturentscheidungen |
 

@@ -1,7 +1,6 @@
 import LiveKit
 import SwiftUI
 import Testing
-
 @testable import VoiceAgent
 
 // MARK: – AgentState?.label

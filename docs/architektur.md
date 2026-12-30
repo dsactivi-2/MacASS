@@ -1,17 +1,18 @@
 # Architektur – MacASS & I-ASS
 
-Stand: 2026-12-29, Version 1.3.0
+Stand: 2026-12-30, Version 1.3.0
 
 ## 1. Zweck und Rahmen
 
 MacASS (macOS) und I-ASS (iPhone/iPad) sind Client-Apps für LiveKit-Voice-Agenten. Sie verbinden sich mit einem LiveKit-Raum, holen sich das Token über einen Development-Token-Server und sprechen den gewünschten Agenten über dessen Dispatch-Namen an. Die App unterstützt Sprache, Text, Kamera, Bildschirmfreigabe und optionale Avatar-Videos des Agenten.
 
-Die Codebasis ist ein einziger Xcode-Workspace mit zwei Targets:
+Die Codebasis ist ein einziger Xcode-Workspace mit drei Targets:
 
 | Target | Produkt | Plattformen | Aufgabe |
 |---|---|---|---|
 | `VoiceAgent` | `VoiceAgent.app` (Anzeigename **MacASS** bzw. **I-ASS**) | macOS 15+, iOS/iPadOS 18+ | Haupt-App |
 | `BroadcastExtension` | `BroadcastExtension.appex` | iOS/iPadOS 18+ | ReplayKit-Bildschirmfreigabe |
+| `VoiceAgentTests` | `VoiceAgentTests.xctest` | macOS 15+, iOS/iPadOS 18+ | Unit-Tests (Swift Testing) für Markenlogik |
 
 Nicht mehr unterstützte Plattformen: visionOS. Einige `#if os(visionOS)`-Zweige und `VisionInteractionView` sind noch im Code, werden aber nicht gebaut.
 
@@ -160,7 +161,7 @@ Die App Group `group.ai.activi.ass` ist auf beiden Plattformen in den Entitlemen
 
 ### Targets und Konfiguration
 
-- `VoiceAgent.xcodeproj` mit den Targets `VoiceAgent` und `BroadcastExtension`; Produktname bleibt `VoiceAgent.app`, der Anzeigename wird über `INFOPLIST_KEY_CFBundleDisplayName` je SDK gesetzt.
+- `VoiceAgent.xcodeproj` mit den Targets `VoiceAgent`, `BroadcastExtension` und `VoiceAgentTests`; Produktname bleibt `VoiceAgent.app`, der Anzeigename wird über `INFOPLIST_KEY_CFBundleDisplayName` je SDK gesetzt.
 - `MARKETING_VERSION = 1.3.0`, `CURRENT_PROJECT_VERSION = 1`.
 - `DEVELOPMENT_TEAM = 6S2JTFA22L` (Personal Team) und `PRODUCT_BUNDLE_IDENTIFIER = ai.activi.ass` sind in den Target-Einstellungen gesetzt. Die Datei `VoiceAgent/VoiceAgent.xcconfig` enthält noch alte Vorlagenwerte (`com.livekit.example.VoiceAssistant`, Team `76TVFCUKK7`), die derzeit von den Target-Einstellungen überschrieben werden.
 - `VoiceAgent/Info.plist` setzt `ITSAppUsesNonExemptEncryption = false` und `UIBackgroundModes = audio`.
@@ -170,7 +171,8 @@ Die App Group `group.ai.activi.ass` ist auf beiden Plattformen in den Entitlemen
 - `.github/workflows/ci.yaml`: bei Push auf `main`, Pull Requests gegen `main` und manuell.
 - Matrix: macOS und iOS-Simulator `iPhone 18 Pro, OS 27.2`; Runner `xcode-27`.
 - Bauschritte ohne Signierung (`CODE_SIGNING_ALLOWED=NO`, `CODE_SIGNING_REQUIRED=NO`, `CODE_SIGNING_IDENTITY=`).
-- Lint: `swiftlint lint --strict` und `swiftformat --lint .`. Kein Testschritt.
+- Lint: `swiftlint lint --strict` und `swiftformat --lint .`.
+- Tests: `xcodebuild test -project VoiceAgent.xcodeproj -scheme VoiceAgent -destination 'platform=macOS'` im Job `Test`, ohne Signierung. Die Tests liegen in `VoiceAgentTests/BrandTests.swift` (Swift Testing); iOS-Simulator-Tests sind noch nicht eingerichtet.
 - `.revyl/config.yaml` beschreibt einen iOS-Simulator-Preview-Build (`build/`), der für Revyl-Vorschauen genutzt wird.
 
 ### Lokale Signierung und Verteilung
@@ -181,7 +183,7 @@ Die App Group `group.ai.activi.ass` ist auf beiden Plattformen in den Entitlemen
 
 ## 9. Bekannte Lücken und technische Schulden
 
-- Kein Testtarget in `main`: Die Schemes verweisen auf `VoiceAgentTests`, das Target fehlt aber im Projekt; CI führt keine Tests aus.
+- Tests laufen in der CI nur unter macOS; iOS-Simulator-Tests fehlen noch.
 - Keine Notarisierung und kein Developer-ID-Zertifikat im aktuellen Signierungs-Setup; macOS-DMG und iOS-Installation sind auf lokale Entwicklung/Test beschränkt.
 - `DevelopmentTokenSource` ist ein Entwicklungs-Tokenfluss, kein Produktions-Token-Server.
 - Reste der LiveKit-Vorlage: alte `VoiceAgent.xcconfig`, `taskfile.yaml`, visionOS-Zweige und englische Lokalisierungsschlüssel in `Localizable.xcstrings`.
@@ -197,3 +199,4 @@ Die Entscheidungen sind in [`docs/adr/`](adr/README.md) dokumentiert:
 - [ADR 0003 – Agentenkonfiguration und Tokenfluss](adr/0003-agentenkonfiguration-und-tokenfluss.md)
 - [ADR 0004 – Activi-Designsystem und Visualisierung](adr/0004-activi-designsystem-und-visualisierung.md)
 - [ADR 0005 – Lokale Signierung und Verteilung](adr/0005-lokale-signierung-und-verteilung.md)
+- [ADR 0006 – Swift-Testing-Target und Testlauf in der CI](adr/0006-swift-testing-und-ci-testlauf.md)

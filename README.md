@@ -50,8 +50,8 @@ xcodebuild build -project VoiceAgent.xcodeproj -scheme VoiceAgent \
 Stilprüfung:
 
 ```sh
-swiftlint lint --strict --reporter github-actions-logging VoiceAgent BroadcastExtension
-swiftformat VoiceAgent BroadcastExtension --lint --reporter github-actions-log
+swiftlint lint --strict --reporter github-actions-logging VoiceAgent VoiceAgentTests BroadcastExtension
+swiftformat VoiceAgent VoiceAgentTests BroadcastExtension --lint --reporter github-actions-log
 ```
 
 Im sauberen CI-Checkout laufen `swiftlint lint --strict` und `swiftformat --lint .` ohne Pfadangabe, weil dort kein lokales `build/` liegt.
@@ -68,7 +68,15 @@ Die Einstellungen werden lokal in `UserDefaults` gespeichert (`savedAgents`, `se
 
 ## Tests und CI
 
-`.github/workflows/ci.yaml` baut auf `xcode-27` für macOS und den iOS-Simulator (iPhone 18 Pro, OS 27.2) und führt SwiftLint sowie SwiftFormat aus. Es läuft derzeit kein Testlauf; in `main` fehlt das in den Schemes referenzierte Target `VoiceAgentTests`.
+Die Unit-Tests liegen in `VoiceAgentTests/` und nutzen Swift Testing. `BrandTests.swift` prüft mit 16 Tests die AgentState-Labels, die Markenfarben und den Visualizer-Pfad. Lokal laufen sie unter macOS:
+
+```sh
+xcodebuild test -project VoiceAgent.xcodeproj -scheme VoiceAgent \
+  -destination 'platform=macOS' -derivedDataPath build \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY=
+```
+
+`.github/workflows/ci.yaml` baut auf `xcode-27` für macOS und den iOS-Simulator (iPhone 18 Pro, OS 27.2), führt SwiftLint sowie SwiftFormat aus und startet die Tests unter macOS im Job `Test`. iOS-Simulator-Tests sind noch nicht eingerichtet.
 
 ## Installation und Verteilung
 
