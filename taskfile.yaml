@@ -1,9 +1,11 @@
 version: "3"
 
 tasks:
-  post_create:
-    desc: "Runs after this template is instantiated as a Sandbox or Bootstrap"
+  build:macos:
+    desc: "macOS-App ohne Signierung bauen (wie die CI)"
     cmds:
-      - echo "Your Swift Voice Agent is ready to go!"
-      - echo "To give it a try, open the VoiceAgent.xcodeproj file in Xcode and run the app."
-      - echo "For more help view your project's README.md file or join our Discourse community at https://community.livekit.io."
+      - xcodebuild build -project VoiceAgent.xcodeproj -scheme VoiceAgent -destination 'platform=macOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY=
+  build:ios:
+    desc: "iOS-Simulator-App ohne Signierung bauen (wie die CI)"
+    cmds:
+      - xcodebuild build -project VoiceAgent.xcodeproj -scheme VoiceAgent -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY=

@@ -16,13 +16,11 @@ struct ChatInputView: View {
         }
         .frame(minHeight: 13 * .grid)
         .frame(maxWidth: horizontalSizeClass == .regular ? 128 * .grid : 92 * .grid)
-        #if !os(visionOS)
-            .background(.bg2)
-        #endif
-            .clipShape(RoundedRectangle(cornerRadius: 6 * .grid))
-            .overlay(RoundedRectangle(cornerRadius: 6 * .grid).strokeBorder(.separator1, lineWidth: 1))
-            .safeAreaPadding(.horizontal, 4 * .grid)
-            .safeAreaPadding(.bottom, 4 * .grid)
+        .background(.bg2)
+        .clipShape(RoundedRectangle(cornerRadius: 6 * .grid))
+        .overlay(RoundedRectangle(cornerRadius: 6 * .grid).strokeBorder(.separator1, lineWidth: 1))
+        .safeAreaPadding(.horizontal, 4 * .grid)
+        .safeAreaPadding(.bottom, 4 * .grid)
     }
 
     private func textField() -> some View {
@@ -30,33 +28,26 @@ struct ChatInputView: View {
         #if os(iOS)
             .focused($keyboardFocus)
         #endif
-        #if os(visionOS)
-        .textFieldStyle(.roundedBorder)
-        .hoverEffectDisabled()
-        #else
-        .textFieldStyle(.plain)
-        #endif
-        .lineLimit(3)
-        .submitLabel(.send)
-        .onSubmit {
-            // Will be called on macOS/Simulator with hardware keyboard
-            Task {
-                await sendMessage()
-            }
-        }
-        .onChange(of: messageText.last?.isNewline ?? false) { _, forceSubmit in
-            // onSubmit won't be called by the submit key when using a software keyboard with a .vertical TextField
-            if forceSubmit {
+            .textFieldStyle(.plain)
+            .lineLimit(3)
+            .submitLabel(.send)
+            .onSubmit {
+                // Will be called on macOS/Simulator with hardware keyboard
                 Task {
                     await sendMessage()
                 }
             }
-        }
-        #if !os(visionOS)
-        .font(.brand(.text, 16))
-        .foregroundStyle(.fg1)
-        #endif
-        .padding()
+            .onChange(of: messageText.last?.isNewline ?? false) { _, forceSubmit in
+                // onSubmit won't be called by the submit key when using a software keyboard with a .vertical TextField
+                if forceSubmit {
+                    Task {
+                        await sendMessage()
+                    }
+                }
+            }
+            .font(.brand(.text, 16))
+            .foregroundStyle(.fg1)
+            .padding()
     }
 
     private func sendButton() -> some View {
@@ -66,11 +57,7 @@ struct ChatInputView: View {
         }
         .padding([.bottom, .trailing], (13 * .grid - .minTarget) / 2)
         .disabled(messageText.isEmpty)
-        #if os(visionOS)
-            .buttonStyle(.plain)
-        #else
-            .buttonStyle(RoundButtonStyle())
-        #endif
+        .buttonStyle(RoundButtonStyle())
     }
 
     private func sendMessage() async {

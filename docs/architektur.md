@@ -13,7 +13,7 @@ Die Codebasis ist ein einziger Xcode-Workspace mit zwei Targets:
 | `VoiceAgent` | `VoiceAgent.app` (Anzeigename **MacASS** bzw. **I-ASS**) | macOS 15+, iOS/iPadOS 18+ | Haupt-App |
 | `BroadcastExtension` | `BroadcastExtension.appex` | iOS/iPadOS 18+ | ReplayKit-Bildschirmfreigabe |
 
-Nicht mehr unterstützte Plattformen: visionOS. Einige `#if os(visionOS)`-Zweige und `VisionInteractionView` sind noch im Code, werden aber nicht gebaut.
+Nicht unterstützte Plattform: visionOS.
 
 ## 2. Systemüberblick
 
@@ -72,7 +72,6 @@ flowchart TD
 - `VoiceAgent/Interactions/`
   - `VoiceInteractionView`: `regular` (breit) zeigt Agent, Bildschirmfreigabe und lokale Kamera nebeneinander; `compact` (schmal) überlagert die Vorschauen unten.
   - `TextInteractionView`: Chatverlauf, Texteingabe und verkleinerte Vorschauen.
-  - `VisionInteractionView`: alter visionOS-Zweig, derzeit inaktiv.
 - `VoiceAgent/Media/`
   - `AgentView`: zeigt zuerst das Avatar-Video (`session.agent.avatarVideoTrack`), sonst den Audio-Visualizer. Die Auswahl `Bars`, `Radial`, `Aura` wird in `@AppStorage("visualizerStyle")` gespeichert (Standard: `aura`) und ist in schmalen Ansichten ausgeblendet.
   - `BarAudioVisualizer` stammt aus LiveKitComponents; `RadialAudioVisualizer` und `AuraAudioVisualizer` zeichnen eigene Canvas-Animationen auf Basis eines `AudioProcessor` mit 12 bzw. 8 Bändern.
@@ -162,7 +161,7 @@ Die App Group `group.ai.activi.ass` ist auf beiden Plattformen in den Entitlemen
 
 - `VoiceAgent.xcodeproj` mit den Targets `VoiceAgent` und `BroadcastExtension`; Produktname bleibt `VoiceAgent.app`, der Anzeigename wird über `INFOPLIST_KEY_CFBundleDisplayName` je SDK gesetzt.
 - `MARKETING_VERSION = 1.3.0`, `CURRENT_PROJECT_VERSION = 1`.
-- `DEVELOPMENT_TEAM = 6S2JTFA22L` (Personal Team) und `PRODUCT_BUNDLE_IDENTIFIER = ai.activi.ass` sind in den Target-Einstellungen gesetzt. Die Datei `VoiceAgent/VoiceAgent.xcconfig` enthält noch alte Vorlagenwerte (`com.livekit.example.VoiceAssistant`, Team `76TVFCUKK7`), die derzeit von den Target-Einstellungen überschrieben werden.
+- `DEVELOPMENT_TEAM = 6S2JTFA22L` (Personal Team) und `PRODUCT_BUNDLE_IDENTIFIER = ai.activi.ass` sind in den Target-Einstellungen gesetzt. Die Datei `VoiceAgent/VoiceAgent.xcconfig` nennt dieselben Werte; maßgeblich bleiben die Target-Einstellungen in `project.pbxproj`. `taskfile.yaml` enthält die Bau-Befehle für macOS und den iOS-Simulator.
 - `VoiceAgent/Info.plist` setzt `ITSAppUsesNonExemptEncryption = false` und `UIBackgroundModes = audio`.
 
 ### CI
@@ -184,8 +183,6 @@ Die App Group `group.ai.activi.ass` ist auf beiden Plattformen in den Entitlemen
 - Kein Testtarget in `main`: Die Schemes verweisen auf `VoiceAgentTests`, das Target fehlt aber im Projekt; CI führt keine Tests aus.
 - Keine Notarisierung und kein Developer-ID-Zertifikat im aktuellen Signierungs-Setup; macOS-DMG und iOS-Installation sind auf lokale Entwicklung/Test beschränkt.
 - `DevelopmentTokenSource` ist ein Entwicklungs-Tokenfluss, kein Produktions-Token-Server.
-- Reste der LiveKit-Vorlage: alte `VoiceAgent.xcconfig`, `taskfile.yaml`, visionOS-Zweige und englische Lokalisierungsschlüssel in `Localizable.xcstrings`.
-- Einige UI-Texte sind fest auf Deutsch im Code, andere laufen über `Localizable.xcstrings` mit englischen Vorlagentexten.
 - `MacASS-1.1.0.dmg` ist als Binärdatei im Repo eingecheckt, obwohl aktuelle DMGs nicht versioniert werden.
 
 ## 10. Architecture Decision Records

@@ -52,7 +52,7 @@ Im sauberen CI-Checkout laufen `swiftlint lint --strict` und `swiftformat --lint
 |---|---|
 | `VoiceAgent/VoiceAgentApp.swift` | Einstieg, `AgentStore.shared`, `SessionManager`; ohne Agent `SetupRequiredView`, sonst `AppView` |
 | `VoiceAgent/App/` | Bildschirme `StartView`, `SetupRequiredView`, `AppView`, `ErrorView`, Status `AgentStateView` |
-| `VoiceAgent/Interactions/` | Verbundene Ansicht: `VoiceInteractionView`, `TextInteractionView` (dazu alter `VisionInteractionView`) |
+| `VoiceAgent/Interactions/` | Verbundene Ansicht: `VoiceInteractionView`, `TextInteractionView` |
 | `VoiceAgent/Media/` | `AgentView` (Avatar-Video oder Visualizer), `AuraAudioVisualizer`, `RadialAudioVisualizer`, Bildschirm- und Eigenvideo |
 | `VoiceAgent/ControlBar/` | Steuerleiste unten, Auswahl von Mikrofon, Kamera und Lautsprecher; schmale iOS-Leiste bis 320 pt |
 | `VoiceAgent/Chat/` | Chatverlauf und Eingabe |
@@ -71,7 +71,7 @@ Ein Agent wird in den Einstellungen angelegt (Name, Token-Server-ID, Dispatch-Na
 ## Signierung und Verteilung
 
 - Automatische Signierung mit dem kostenlosen Personal Team (`DEVELOPMENT_TEAM = 6S2JTFA22L` in den Target-Einstellungen). Bundle-ID: `ai.activi.ass`, Erweiterung: `ai.activi.ass.broadcast`.
-- `VoiceAgent/VoiceAgent.xcconfig` enthält noch alte Vorlagenwerte und wird von den Target-Einstellungen überschrieben; maßgeblich ist `project.pbxproj`.
+- `VoiceAgent/VoiceAgent.xcconfig` nennt dieselben Bundle-ID- und Team-Werte wie die Target-Einstellungen; maßgeblich ist `project.pbxproj`.
 - iOS: Freie Provisioning-Profile gelten etwa 7 Tage. Das Gerät braucht aktivierten Entwicklermodus und einmaliges Vertrauen der Entwickler-App unter *Einstellungen → Allgemein → VPN & Geräteverwaltung*. Installation per Kabel über Xcode oder `devicectl`.
 - macOS: Lokales Release-DMG ist arm64-only, mit Apple Development signiert und nicht notarisiert; auf anderen Macs blockiert Gatekeeper bis zur manuellen Freigabe. Für warnungsfreie Verteilung sind Developer-ID-Zertifikat und Notarisierung nötig (derzeit nicht eingerichtet).
 - Details und Entscheidungen: `docs/architektur.md` und `docs/adr/0005-lokale-signierung-und-verteilung.md`.
@@ -80,7 +80,7 @@ Ein Agent wird in den Einstellungen angelegt (Name, Token-Server-ID, Dispatch-Na
 
 - **Design:** Markenfarben aus `Assets.xcassets/Colors`, Texte in den Markenschriften über `.brand(.title|.text|.technical, …)` (Outfit, Inter, JetBrains Mono; Systemschrift nur für Symbole wie in der Steuerleiste), Abstände als Vielfache von `.grid` (4 pt), Knöpfe mit den Stilen aus `Style.swift`. Keine eigenen Farben oder Systemschriften für Markenelemente einführen. Start ist hell; Dunkel schaltet `darkMode` zur Laufzeit und gilt bis zum App-Ende.
 - **Farbe nie allein:** Den Agent-Zustand immer mit `.label` und `.color` zeigen (`AgentState?` in `Brand.swift`).
-- **Plattformen:** macOS und iPhone/iPad werden unterstützt. visionOS wurde entfernt; alte `#if os(visionOS)`-Zweige nicht weiter ausbauen. `BroadcastExtension` und Bildschirm-Teilen sind iOS-only.
+- **Plattformen:** macOS und iPhone/iPad werden unterstützt. visionOS wird nicht unterstützt; es gibt keine visionOS-Zweige mehr. `BroadcastExtension` und Bildschirm-Teilen sind iOS-only.
 - **Oberfläche:** Neue Texte auf Deutsch (wie in den Einstellungen). Ältere Texte der LiveKit-Vorlage stecken als Schlüssel in `Localizable.xcstrings` und sind dort nur auf Englisch hinterlegt (Start, Audio-Optionen, Fehlermeldungen); sie werden in der App auf Englisch angezeigt.
 - **Abhängigkeiten:** Keine neue Abhängigkeit ohne Begründung. Versionen stehen in `Package.resolved`.
 - **Dokumentation:** Neue Architekturentscheidungen als fortlaufend nummerierte ADR in `docs/adr/` mit Index in `docs/adr/README.md` festhalten. Bestehende ADRs nicht löschen; abgelöste Einträge als „Abgelöst“ markieren und auf die Nachfolgerin verweisen.

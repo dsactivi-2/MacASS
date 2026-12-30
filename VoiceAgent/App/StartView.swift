@@ -22,10 +22,6 @@ struct StartView: View {
         .padding(.horizontal, horizontalSizeClass == .regular ? 32 * .grid : 16 * .grid)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom, content: tip)
-        #if os(visionOS)
-            .glassBackgroundEffect()
-            .frame(maxWidth: 175 * .grid)
-        #endif
     }
 
     private func bars() -> some View {
@@ -69,12 +65,7 @@ struct StartView: View {
             }
             .frame(width: 58 * .grid, height: 11 * .grid)
         }
-        #if os(visionOS)
-        .buttonStyle(.borderedProminent)
-        .controlSize(.extraLarge)
-        #else
         .buttonStyle(ProminentButtonStyle())
-        #endif
     }
 
     private func agentSelector() -> some View {
