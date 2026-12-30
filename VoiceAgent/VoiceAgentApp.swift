@@ -40,11 +40,6 @@ struct VoiceAgentApp: App {
         #if os(macOS)
         .defaultSize(width: 900, height: 900)
         #endif
-        #if os(visionOS)
-        .windowStyle(.plain)
-        .windowResizability(.contentMinSize)
-        .defaultSize(width: 1500, height: 500)
-        #endif
     }
 }
 

@@ -67,11 +67,7 @@ struct AudioOptionsSheet: View {
             }
             .frame(height: 11 * .grid)
         }
-        #if os(visionOS)
-        .buttonStyle(.borderedProminent)
-        #else
         .buttonStyle(ProminentButtonStyle())
-        #endif
     }
 
     private var modeDescription: LocalizedStringKey {

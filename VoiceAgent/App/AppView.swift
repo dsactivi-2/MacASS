@@ -20,50 +20,26 @@ struct AppView: View {
             errors()
         }
         .environment(\.namespace, namespace)
-        #if os(visionOS)
-            .ornament(attachmentAnchor: .scene(.bottom)) {
-                if session.isConnected {
-                    ControlBar(chat: $chat)
-                        .glassBackgroundEffect()
-                }
+        .safeAreaInset(edge: .bottom) {
+            if session.isConnected, !keyboardFocus {
+                ControlBar(chat: $chat)
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .bottom).combined(with: .opacity),
+                        removal: .opacity
+                    ))
             }
-            .alert(session.error?.localizedDescription ?? "error.title", isPresented: .constant(session.error != nil)) {
-                Button("error.ok") { session.dismissError() }
-            }
-            .alert(
-                session.agent.error?.localizedDescription ?? "error.title",
-                isPresented: .constant(session.agent.error != nil)
-            ) {
-                Button("error.ok") { Task { await session.end() } }
-            }
-            .alert(
-                localMedia.error?.localizedDescription ?? "error.title",
-                isPresented: .constant(localMedia.error != nil)
-            ) {
-                Button("error.ok") { localMedia.dismissError() }
-            }
-        #else
-            .safeAreaInset(edge: .bottom) {
-                if session.isConnected, !keyboardFocus {
-                    ControlBar(chat: $chat)
-                        .transition(.asymmetric(
-                            insertion: .move(edge: .bottom).combined(with: .opacity),
-                            removal: .opacity
-                        ))
-                }
-            }
-        #endif
-            .safeAreaInset(edge: .top) {
-                HeaderView(showsLogo: session.isConnected)
-            }
-            .background(.bg1)
-            .animation(.default, value: chat)
-            .animation(.default, value: session.isConnected)
-            .animation(.default, value: session.error?.localizedDescription)
-            .animation(.default, value: session.agent.error?.localizedDescription)
-            .animation(.default, value: localMedia.isCameraEnabled)
-            .animation(.default, value: localMedia.isScreenShareEnabled)
-            .animation(.default, value: localMedia.error?.localizedDescription)
+        }
+        .safeAreaInset(edge: .top) {
+            HeaderView(showsLogo: session.isConnected)
+        }
+        .background(.bg1)
+        .animation(.default, value: chat)
+        .animation(.default, value: session.isConnected)
+        .animation(.default, value: session.error?.localizedDescription)
+        .animation(.default, value: session.agent.error?.localizedDescription)
+        .animation(.default, value: localMedia.isCameraEnabled)
+        .animation(.default, value: localMedia.isScreenShareEnabled)
+        .animation(.default, value: localMedia.error?.localizedDescription)
         #if os(iOS)
             .sensoryFeedback(.impact, trigger: session.isConnected)
         #endif
@@ -78,40 +54,30 @@ struct AppView: View {
 
     @ViewBuilder
     private func interactions() -> some View {
-        #if os(visionOS)
-            VisionInteractionView(chat: chat, keyboardFocus: $keyboardFocus)
-                .overlay(alignment: .bottom) {
+        if chat {
+            TextInteractionView(keyboardFocus: $keyboardFocus)
+        } else {
+            VoiceInteractionView()
+                .overlay(alignment: .top) {
                     agentListening()
-                        .padding(16 * .grid)
+                        .padding()
                 }
-        #else
-            if chat {
-                TextInteractionView(keyboardFocus: $keyboardFocus)
-            } else {
-                VoiceInteractionView()
-                    .overlay(alignment: .top) {
-                        agentListening()
-                            .padding()
-                    }
-            }
-        #endif
+        }
     }
 
     @ViewBuilder
     private func errors() -> some View {
-        #if !os(visionOS)
-            if let error = session.error {
-                ErrorView(error: error) { session.dismissError() }
-            }
+        if let error = session.error {
+            ErrorView(error: error) { session.dismissError() }
+        }
 
-            if let agentError = session.agent.error {
-                ErrorView(error: agentError) { Task { await session.end() }}
-            }
+        if let agentError = session.agent.error {
+            ErrorView(error: agentError) { Task { await session.end() }}
+        }
 
-            if let mediaError = localMedia.error {
-                ErrorView(error: mediaError) { localMedia.dismissError() }
-            }
-        #endif
+        if let mediaError = localMedia.error {
+            ErrorView(error: mediaError) { localMedia.dismissError() }
+        }
     }
 
     private func agentListening() -> some View {
