@@ -78,24 +78,18 @@ struct AgentStateColorTests {
 @Suite("Visualizer baseColor path")
 struct VisualizerBaseColorTests {
     @Test func optionalInitListening() {
-        let nonOptional: AgentState = .listening
-        let viaInit = AgentState?(nonOptional).color
-        let viaSome = AgentState?.some(nonOptional).color
-        #expect(viaInit == viaSome)
+        let state: AgentState = .listening
+        #expect(AgentState?(state).color == Color("fgAccent", bundle: .main))
     }
 
     @Test func optionalInitSpeaking() {
-        let nonOptional: AgentState = .speaking
-        let viaInit = AgentState?(nonOptional).color
-        let viaSome = AgentState?.some(nonOptional).color
-        #expect(viaInit == viaSome)
+        let state: AgentState = .speaking
+        #expect(AgentState?(state).color == Color("fgSuccess", bundle: .main))
     }
 
     @Test func optionalInitThinking() {
-        let nonOptional: AgentState = .thinking
-        let viaInit = AgentState?(nonOptional).color
-        let viaSome = AgentState?.some(nonOptional).color
-        #expect(viaInit == viaSome)
+        let state: AgentState = .thinking
+        #expect(AgentState?(state).color == Color("fgModerate", bundle: .main))
     }
 
     @Test func eachStateGetsDifferentColor() {
