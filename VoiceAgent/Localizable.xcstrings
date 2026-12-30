@@ -1,46 +1,13 @@
 {
-  "sourceLanguage" : "en",
+  "sourceLanguage" : "de",
   "strings" : {
-    "agent.waiting" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting for agent, start talking"
-          }
-        }
-      }
-    },
-    "agent.listening" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agent is listening"
-          }
-        }
-      }
-    },
     "audio.apply" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apply"
-          }
-        }
-      }
-    },
-    "audio.close" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
+            "value" : "Anwenden"
           }
         }
       }
@@ -48,10 +15,10 @@
     "audio.mode.automatic" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatic"
+            "value" : "Automatisch"
           }
         }
       }
@@ -59,10 +26,10 @@
     "audio.mode.automatic.description" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prefers Apple voice processing when available and falls back to WebRTC software processing."
+            "value" : "Bevorzugt Apples Sprachverarbeitung, wenn sie verfügbar ist, und fällt sonst auf die Software-Verarbeitung von WebRTC zurück."
           }
         }
       }
@@ -70,10 +37,10 @@
     "audio.mode.platform" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Platform"
+            "value" : "Plattform"
           }
         }
       }
@@ -81,10 +48,10 @@
     "audio.mode.platform.description" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uses Apple voice processing only. Applying fails when it is not available."
+            "value" : "Nutzt ausschließlich Apples Sprachverarbeitung. Das Anwenden schlägt fehl, wenn sie nicht verfügbar ist."
           }
         }
       }
@@ -92,7 +59,7 @@
     "audio.mode.software" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Software"
@@ -103,10 +70,10 @@
     "audio.mode.software.description" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uses WebRTC software processing. Turns off Apple voice processing for the microphone."
+            "value" : "Nutzt die Software-Verarbeitung von WebRTC. Schaltet Apples Sprachverarbeitung für das Mikrofon ab."
           }
         }
       }
@@ -114,10 +81,10 @@
     "audio.mode.title" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voice Processing"
+            "value" : "Sprachverarbeitung"
           }
         }
       }
@@ -125,10 +92,10 @@
     "audio.title" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Audio Options"
+            "value" : "Audio-Optionen"
           }
         }
       }
@@ -136,10 +103,10 @@
     "connect.connecting" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecting"
+            "value" : "Verbinde..."
           }
         }
       }
@@ -147,10 +114,10 @@
     "connect.simulator" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Running on Simulator, camera and screen sharing will be unavailable."
+            "value" : "Läuft im Simulator; Kamera und Bildschirmfreigabe sind nicht verfügbar."
           }
         }
       }
@@ -158,10 +125,10 @@
     "connect.start" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start call"
+            "value" : "Gespräch starten"
           }
         }
       }
@@ -169,17 +136,17 @@
     "connect.tip" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Need help getting set up? Check out [Activi AI](https://activi.io)."
+            "value" : "Brauchst du Hilfe beim Einrichten? Sieh dir [Activi AI](https://activi.io) an."
           }
         }
       }
     },
     "error.ok" : {
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -189,42 +156,20 @@
     },
     "error.title" : {
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error"
+            "value" : "Fehler"
           }
         }
       }
     },
     "message.placeholder" : {
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Message"
-          }
-        }
-      }
-    },
-    "warning.reconnecting" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trying to reconnect"
-          }
-        }
-      }
-    },
-    "warning.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warning"
+            "value" : "Nachricht"
           }
         }
       }
